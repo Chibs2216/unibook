@@ -43,7 +43,7 @@ cd Ai-based-Academic-management
 python -m http.server 8080 --bind 127.0.0.1
 ```
 
-Open `http://127.0.0.1:8080/` for the landing page or `http://127.0.0.1:8080/frontend/pages/index.html` to sign in. `frontend/js/config.js` points at the hosted Supabase project by default. Accounts are created by administrators; there is no public sign-up. See [handover.md](handover.md) and [docs/BACKEND.md](docs/BACKEND.md) for setup, deployment and the first admin account.
+Open `http://127.0.0.1:8080/` for the landing page or `http://127.0.0.1:8080/frontend/pages/index.html` to sign in. `frontend/js/config.js` points at the hosted Supabase project by default. Students can self-register from the sign-in page (student accounts only; teacher and admin accounts are created by an administrator). Supabase Auth sign-ups must be enabled in the dashboard, and email confirmation plus a custom SMTP provider are recommended. See [handover.md](handover.md) and [docs/BACKEND.md](docs/BACKEND.md) for setup, deployment and the first admin account.
 
 ## Features
 

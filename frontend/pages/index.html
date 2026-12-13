@@ -64,6 +64,56 @@
             </form>
             <div class="auth-links">
                 <button class="link-btn" type="button" data-action="goStep" data-step-target="forgot">Forgot password?</button>
+                <button class="link-btn" type="button" data-action="goStep" data-step-target="signup">New student? Create an account</button>
+            </div>
+        </section>
+
+        <section class="auth-step hidden" data-step="signup">
+            <h2>Create your student account</h2>
+            <p class="lead">Teacher and admin accounts are created by an administrator. Everyone who signs up here gets a student account.</p>
+            <form data-submit="signUp" novalidate>
+                <div class="field-group">
+                    <label for="signupName">Full name</label>
+                    <input class="field" id="signupName" autocomplete="name" required>
+                </div>
+                <div class="field-group">
+                    <label for="signupEmail">Email</label>
+                    <input class="field" type="email" id="signupEmail" autocomplete="email" placeholder="you@university.edu" required>
+                </div>
+                <div class="field-group">
+                    <label for="signupPassword">Password</label>
+                    <input class="field" type="password" id="signupPassword" minlength="10" autocomplete="new-password" required>
+                    <p class="field-hint">At least 10 characters.</p>
+                </div>
+                <div class="field-group">
+                    <label for="signupPassword2">Confirm password</label>
+                    <input class="field" type="password" id="signupPassword2" minlength="10" autocomplete="new-password" required>
+                </div>
+                <button class="btn btn-primary btn-block" type="submit">Create account</button>
+                <p class="auth-message" aria-live="polite"></p>
+            </form>
+            <div class="auth-links">
+                <button class="link-btn" type="button" data-action="goStep" data-step-target="login">Back to sign in</button>
+            </div>
+        </section>
+
+        <section class="auth-step hidden" data-step="checkemail">
+            <h2>Check your email</h2>
+            <p class="lead">Check your email to confirm your account. If the address can be used for a new account, we have sent a 6-digit code to it. Enter it below. If you already have an account, sign in or reset your password instead.</p>
+            <form data-submit="verifySignup" novalidate>
+                <div class="field-group">
+                    <label for="signupCode">Confirmation code</label>
+                    <input class="field otp-field" id="signupCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required>
+                </div>
+                <button class="btn btn-primary btn-block" type="submit">Verify</button>
+                <p class="auth-message" aria-live="polite"></p>
+            </form>
+            <div class="auth-links">
+                <button class="link-btn" type="button" id="resendCodeBtn" data-action="resendSignupCode">Resend code</button>
+                <button class="link-btn" type="button" data-action="changeSignupEmail">Use a different email</button>
+            </div>
+            <div class="auth-links">
+                <button class="link-btn" type="button" data-action="goStep" data-step-target="login">Back to sign in</button>
             </div>
         </section>
 

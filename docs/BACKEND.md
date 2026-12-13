@@ -23,7 +23,8 @@ supabase/
 | Edge function `study-chat` | deployed (v1) | done; needs `AI_API_KEY` |
 | `AI_API_KEY` secret for the AI summarizer, study chat and grade advice (optional `AI_BASE_URL`, default Google Gemini OpenAI-compatible endpoint; optional `AI_MODEL`, default `gemini-2.5-flash`; works with Groq/OpenRouter too; legacy `ANTHROPIC_API_KEY` still works if `AI_API_KEY` is unset) | Dashboard > Edge Functions > Secrets | **to do** |
 | Vertex AI provider: set `AI_PROVIDER=vertex` and `GCP_API_KEY` (a Vertex AI express-mode API key; `AI_API_KEY` is reused if `GCP_API_KEY` is unset). Calls go to the global native `generateContent` endpoint with the key in the `x-goog-api-key` header; `AI_MODEL` defaults to `gemini-2.5-flash` (express mode supports only a short model list, e.g. gemini-2.5-flash, gemini-2.5-pro, gemini-2.5-flash-lite). Optional secondary: with no API key, a service account via `GCP_SERVICE_ACCOUNT_JSON` (full JSON key), optional `GCP_PROJECT_ID` and `GCP_LOCATION` (default `us-central1`). The service-account path requires a billing-enabled GCP project with the Vertex AI API enabled and the service account holding the 'Vertex AI User' role. | Dashboard > Edge Functions > Secrets | optional |
-| Turn off public sign-ups (admins create accounts). The sign-in page no longer has a sign-up form, but the Auth endpoint accepts sign-ups until this is off | Dashboard > Authentication > Sign In / Providers | **to do** |
+| Keep sign-ups ENABLED so students can self-register (student role only; teachers and admins are created by an administrator). Turn on "Confirm email" and set the Site URL and redirect URL to the sign-in page | Dashboard > Authentication > Sign In / Providers, URL Configuration | **to do** |
+| Custom SMTP for confirmation and reset emails (the built-in mailer is heavily rate limited) | Dashboard > Authentication > SMTP Settings | recommended |
 | Enable leaked-password protection (security advisor warning) | Dashboard > Authentication > Password security | **to do** |
 | Enable TOTP MFA (on by default) | Dashboard > Authentication > Multi-Factor | check |
 | Demo data (`supabase/seed.sql`) | SQL editor, once | **optional** |
@@ -172,7 +173,7 @@ Where two foreign keys point at `profiles`, name the one you mean, e.g. `teacher
 | Hostel contact privacy | Contact details and chat unlock only after the other student accepts a connection request. | - |
 | Admin analytics | Summary level (counts, sign-ins, storage, queue, errors). | - |
 | Grading scale | UGC Bangladesh: 80+ A+ (4.00) … 40-44 D (2.00), below 40 F. GPA is credit-weighted over released grades. | `letter_grade` / `grade_point` functions |
-| Who creates accounts | Admins only; public sign-up should be disabled in the dashboard. | - |
+| Who creates accounts | Students self-register on the sign-in page (always the student role; `handle_new_user` reads the role only from server-managed `app_metadata`). Teachers and admins are created by an administrator. Sign-ups must be enabled in the dashboard. | Disable sign-ups to return to admin-only |
 
 ## Security model
 
@@ -193,3 +194,33 @@ Where two foreign keys point at `profiles`, name the one you mean, e.g. `teacher
   Auth "password verification" hook (paid plans). Admins can lock accounts manually.
 * Text extraction from Word/PowerPoint for AI features (PDF and text work today).
 * Scheduling `dispatch-emails` (pg_cron + pg_net, or an external cron).
+
+## Sign-up confirmation by one-time code
+
+The sign-in page confirms new student accounts with a 6-digit code typed into the page, not by clicking a link. Custom SMTP must be configured first.
+
+Dashboard steps:
+
+1. Authentication > Emails > Templates > **Confirm signup**: paste the subject and body below.
+2. Authentication > Sign In / Providers > Email: keep "Confirm email" on. Optionally set the OTP length (6, to match the page) and the OTP expiry (3600 seconds, to match the email text).
+3. Authentication > URL Configuration: keep the Site URL and the sign-in page redirect URL set.
+
+Subject:
+
+```
+Your UniBook confirmation code
+```
+
+Body (HTML):
+
+```html
+<div style="font-family: Inter, Arial, sans-serif; max-width: 480px; margin: 0 auto; padding: 24px; color: #1f2937;">
+  <h2 style="margin: 0 0 8px; color: #2563eb;">UniBook</h2>
+  <p style="margin: 0 0 16px;">Use this code to confirm your student account:</p>
+  <p style="font-size: 32px; font-weight: 700; letter-spacing: 8px; margin: 0 0 16px;">{{ .Token }}</p>
+  <p style="margin: 0 0 8px;">The code expires in 1 hour. Enter it on the UniBook sign-in page at <a href="{{ .SiteURL }}">{{ .SiteURL }}</a>.</p>
+  <p style="margin: 0; color: #6b7280; font-size: 13px;">If you did not request this, ignore this email. No account will be activated.</p>
+</div>
+```
+
+The template must not contain `{{ .ConfirmationURL }}`, so only the code is offered. The same template is used when the page resends the code.

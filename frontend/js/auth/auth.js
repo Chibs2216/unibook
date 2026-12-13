@@ -10,6 +10,52 @@ const MFA_EXEMPT_EMAIL = /@(unibook\.test|test\.com)$/i;
 let challengeFactorId = null;
 let countdownTimer = null;
 let recoveryMode = false;
+let pendingSignupEmail = null;
+let resendTimer = null;
+
+function stopResendTimer() {
+    if (resendTimer) clearInterval(resendTimer);
+    resendTimer = null;
+}
+
+function startResendCooldown(seconds) {
+    stopResendTimer();
+    const button = document.getElementById("resendCodeBtn");
+    let remaining = seconds;
+    const paint = () => {
+        if (remaining > 0) {
+            button.disabled = true;
+            button.textContent = `Resend code in ${remaining}s`;
+        } else {
+            button.disabled = false;
+            button.textContent = "Resend code";
+            stopResendTimer();
+        }
+    };
+    paint();
+    resendTimer = setInterval(() => {
+        remaining -= 1;
+        paint();
+    }, 1000);
+}
+
+function enterCheckEmail(email) {
+    pendingSignupEmail = email;
+    showStep("checkemail");
+    document.getElementById("signupCode").value = "";
+    startResendCooldown(60);
+}
+
+function codeErrorMessage(error) {
+    const text = `${error.code || ""} ${error.message || ""}`;
+    if (/rate.?limit|too many|over_.*_rate_limit/i.test(text)) {
+        return "Too many attempts. Wait a few minutes before trying again.";
+    }
+    if (/otp_expired|expired|invalid|token/i.test(text)) {
+        return "That code is wrong or has expired. Check it or request a new code.";
+    }
+    return friendlyError(error);
+}
 
 function showStep(name) {
     document.querySelectorAll(".auth-step").forEach(step => {
@@ -23,6 +69,10 @@ function showStep(name) {
     if (focusTarget) focusTarget.focus();
     if (name === "challenge") startTotpCountdown();
     else stopTotpCountdown();
+    if (name !== "checkemail") {
+        stopResendTimer();
+        pendingSignupEmail = null;
+    }
 }
 
 function setMessage(step, text, ok) {
@@ -151,6 +201,105 @@ registerActions({
         });
     },
 
+    signUp: async (form) => {
+        const fullName = form.querySelector("#signupName").value.trim();
+        const email = form.querySelector("#signupEmail").value.trim();
+        const password = form.querySelector("#signupPassword").value;
+        const confirm = form.querySelector("#signupPassword2").value;
+
+        if (!fullName) return setMessage("signup", "Enter your full name.");
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return setMessage("signup", "Enter a valid email address.");
+        if (password.length < 10) return setMessage("signup", "Use at least 10 characters.");
+        if (password !== confirm) return setMessage("signup", "The two passwords don't match.");
+
+        await withBusy(form.querySelector('button[type="submit"]'), async () => {
+            setMessage("signup", "");
+            setBanner("");
+            const emailRedirectTo = window.location.href.split("?")[0].split("#")[0];
+
+            let result;
+            try {
+                result = await sb.auth.signUp({
+                    email,
+                    password,
+                    options: { data: { full_name: fullName }, emailRedirectTo }
+                });
+            } catch (e) {
+                return setMessage("signup", friendlyError(e));
+            }
+
+            const { data, error } = result;
+            if (error) {
+                const text = `${error.code || ""} ${error.message || ""}`;
+                if (/user_already_exists|already registered|already been registered/i.test(text)) {
+                    form.reset();
+                    return enterCheckEmail(email);
+                }
+                if (/weak_password|weak|easy to guess|pwned|compromised/i.test(text)) {
+                    return setMessage("signup", "That password is too weak or has appeared in a data breach. Choose a longer, less common one.");
+                }
+                if (/rate.?limit|too many|over_email_send_rate_limit|over_request_rate_limit/i.test(text)) {
+                    return setMessage("signup", "Too many attempts. Wait a few minutes before trying again.");
+                }
+                if (/email_address_invalid|invalid.*email|email.*invalid/i.test(text)) {
+                    return setMessage("signup", "Enter a valid email address.");
+                }
+                if (/signup.*disabled|signups? not allowed|sign.?ups? .*disabled/i.test(text)) {
+                    return setMessage("signup", "Sign-up is not available right now. Contact an administrator.");
+                }
+                return setMessage("signup", friendlyError(error));
+            }
+
+            form.reset();
+            if (data && data.session) return routeSignedIn();
+            enterCheckEmail(email);
+        });
+    },
+
+    verifySignup: async (form) => {
+        const input = form.querySelector("#signupCode");
+        const token = input.value.replace(/\D/g, "");
+        if (!/^\d{6}$/.test(token)) return setMessage("checkemail", "Enter the 6-digit code from your email.");
+        if (!pendingSignupEmail) return setMessage("checkemail", "Start again from the sign-up form.");
+
+        await withBusy(form.querySelector('button[type="submit"]'), async () => {
+            let result;
+            try {
+                result = await sb.auth.verifyOtp({ email: pendingSignupEmail, token, type: "signup" });
+            } catch (e) {
+                return setMessage("checkemail", friendlyError(e));
+            }
+            if (result.error) {
+                input.select();
+                return setMessage("checkemail", codeErrorMessage(result.error));
+            }
+            form.reset();
+            await routeSignedIn();
+        });
+    },
+
+    resendSignupCode: async (button) => {
+        if (!pendingSignupEmail || button.disabled) return;
+        const emailRedirectTo = window.location.href.split("?")[0].split("#")[0];
+        let sent = false;
+        await withBusy(button, async () => {
+            let result;
+            try {
+                result = await sb.auth.resend({ type: "signup", email: pendingSignupEmail, options: { emailRedirectTo } });
+            } catch (e) {
+                return setMessage("checkemail", friendlyError(e));
+            }
+            if (result.error) return setMessage("checkemail", codeErrorMessage(result.error));
+            setMessage("checkemail", "If the address can be used for a new account, a new code is on its way.", true);
+            sent = true;
+        });
+        if (sent) startResendCooldown(60);
+    },
+
+    changeSignupEmail: () => {
+        showStep("signup");
+    },
+
     verifyChallenge: async (form) => {
         const code = form.querySelector("#challengeCode").value.replace(/\s/g, "");
         if (!/^\d{6}$/.test(code)) return setMessage("challenge", "Enter the 6-digit code.");
@@ -236,6 +385,16 @@ registerActions({
             }
             await routeSignedIn();
         });
+    }
+});
+
+document.getElementById("signupCode").addEventListener("input", (e) => {
+    const digits = e.target.value.replace(/\D/g, "").slice(0, 6);
+    e.target.value = digits;
+    if (digits.length === 6) {
+        const form = e.target.closest("form");
+        const submit = form.querySelector('button[type="submit"]');
+        if (!submit.disabled) form.requestSubmit();
     }
 });
 

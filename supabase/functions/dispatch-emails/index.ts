@@ -15,7 +15,14 @@ Deno.serve(async (req: Request) => {
   const token = (req.headers.get("Authorization") ?? "").replace(/^Bearer\s+/i, "");
   const admin = createClient(supabaseUrl, serviceKey, { auth: { persistSession: false } });
 
-  if (token !== serviceKey) {
+  let trusted = token === serviceKey;
+  const secret = req.headers.get("x-dispatch-secret");
+  if (!trusted && secret) {
+    const { data: valid } = await admin.rpc("verify_dispatch_secret", { p: secret });
+    trusted = valid === true;
+  }
+
+  if (!trusted) {
     const userClient = createClient(supabaseUrl, Deno.env.get("SUPABASE_ANON_KEY")!, {
       global: { headers: { Authorization: `Bearer ${token}` } },
       auth: { persistSession: false },
