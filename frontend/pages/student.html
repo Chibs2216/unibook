@@ -154,16 +154,27 @@
                         <label for="studyMaterial">Material (optional)</label>
                         <select class="field" id="studyMaterial" disabled><option value="">No material selected</option></select>
                     </div>
-                    <div class="field-group">
-                        <label for="studyModel">AI model</label>
-                        <select class="field ai-model-select" id="studyModel"></select>
-                    </div>
                 </div>
-                <div class="chat study-chat" id="studyChatLog" aria-live="polite"></div>
-                <form class="chat-form" data-submit="sendStudyMessage">
+                <div class="study-drop" id="studyDrop">
+                    <div class="chat study-chat" id="studyChatLog" aria-live="polite"></div>
+                    <div class="study-drop-hint" aria-hidden="true">Drop a PDF to attach it</div>
+                </div>
+                <form class="study-composer" data-submit="sendStudyMessage">
+                    <div class="study-chips" id="studyChips" hidden></div>
+                    <p class="field-hint study-attach-error" id="studyAttachError" role="alert" hidden></p>
                     <label class="visually-hidden" for="studyInput">Your question</label>
-                    <input class="field" id="studyInput" maxlength="2000" autocomplete="off" placeholder="Ask a question about your studies..." required>
-                    <button class="btn btn-primary" type="submit">Ask</button>
+                    <textarea class="field study-input" id="studyInput" rows="1" maxlength="2000" autocomplete="off" placeholder="Ask a question about your studies... (Enter to send, Shift+Enter for a new line)"></textarea>
+                    <div class="study-toolbar">
+                        <button type="button" class="btn btn-ghost btn-sm" id="studyAttachBtn" title="Attach a PDF (up to 5 MB)">
+                            <svg class="icon icon-sm" aria-hidden="true"><use href="#icon-paperclip"></use></svg> Attach PDF
+                        </button>
+                        <input type="file" id="studyFile" accept="application/pdf,.pdf" hidden>
+                        <label class="visually-hidden" for="studyModel">AI model</label>
+                        <select class="field ai-model-select study-model" id="studyModel" title="AI model"></select>
+                        <button class="btn btn-primary study-send" id="studySend" type="submit">
+                            <svg class="icon icon-sm" aria-hidden="true"><use href="#icon-send"></use></svg> Ask
+                        </button>
+                    </div>
                 </form>
                 <p class="field-hint">The helper is an AI and can make mistakes. Check important details against your course material.</p>
             </div>
