@@ -64,17 +64,26 @@
             </form>
             <div class="auth-links">
                 <button class="link-btn" type="button" data-action="goStep" data-step-target="forgot">Forgot password?</button>
-                <button class="link-btn" type="button" data-action="goStep" data-step-target="signup">New student? Create an account</button>
+                <button class="link-btn" type="button" data-action="goStep" data-step-target="signup">New here? Create an account</button>
             </div>
         </section>
 
         <section class="auth-step hidden" data-step="signup">
-            <h2>Create your student account</h2>
-            <p class="lead">Teacher and admin accounts are created by an administrator. Everyone who signs up here gets a student account.</p>
+            <h2>Create your account</h2>
+            <p class="lead">Everyone who signs up here starts with a student account. Teacher and administrator access must be approved by an administrator.</p>
             <form data-submit="signUp" novalidate>
                 <div class="field-group">
                     <label for="signupName">Full name</label>
                     <input class="field" id="signupName" autocomplete="name" required>
+                </div>
+                <div class="field-group">
+                    <label for="signupRole">I am a</label>
+                    <select class="field" id="signupRole">
+                        <option value="student" selected>Student</option>
+                        <option value="teacher">Teacher</option>
+                        <option value="admin">Administrator</option>
+                    </select>
+                    <p class="field-hint hidden" id="signupRoleNote">Your account starts as a student account until an administrator approves your request.</p>
                 </div>
                 <div class="field-group">
                     <label for="signupEmail">Email</label>

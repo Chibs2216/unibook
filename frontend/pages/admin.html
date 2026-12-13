@@ -207,6 +207,18 @@
                     <svg class="card-watermark" aria-hidden="true"><use href="#icon-users"></use></svg>
                 </div>
 
+                <div class="card card--green">
+                    <div class="card-icon">
+                        <svg class="icon" aria-hidden="true"><use href="#icon-users"></use></svg>
+                    </div>
+                    <div class="card-body">
+                        <h3>Role requests</h3>
+                        <strong data-stat="role_requests">-</strong>
+                        <p data-stat-note="role_requests">Teacher and admin sign-ups awaiting approval</p>
+                    </div>
+                    <svg class="card-watermark" aria-hidden="true"><use href="#icon-users"></use></svg>
+                </div>
+
                 <div class="card card--blue">
                     <div class="card-icon">
                         <svg class="icon" aria-hidden="true"><use href="#icon-courses"></use></svg>
@@ -354,6 +366,10 @@
                         <option value="Student">Student</option>
                         <option value="Teacher">Teacher</option>
                         <option value="Admin">Admin</option>
+                    </select>
+                    <select class="field" id="userRequestFilter">
+                        <option value="">All Accounts</option>
+                        <option value="pending">Role requests</option>
                     </select>
                     <button class="btn btn-ghost" data-action="filterUsers">Search</button>
                 </div>

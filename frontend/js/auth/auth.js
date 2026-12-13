@@ -217,12 +217,16 @@ registerActions({
             setBanner("");
             const emailRedirectTo = window.location.href.split("?")[0].split("#")[0];
 
+            const requestedRole = form.querySelector("#signupRole").value;
+            const metadata = { full_name: fullName };
+            if (requestedRole === "teacher" || requestedRole === "admin") metadata.requested_role = requestedRole;
+
             let result;
             try {
                 result = await sb.auth.signUp({
                     email,
                     password,
-                    options: { data: { full_name: fullName }, emailRedirectTo }
+                    options: { data: metadata, emailRedirectTo }
                 });
             } catch (e) {
                 return setMessage("signup", friendlyError(e));
@@ -251,6 +255,7 @@ registerActions({
             }
 
             form.reset();
+            document.getElementById("signupRoleNote").classList.add("hidden");
             if (data && data.session) return routeSignedIn();
             enterCheckEmail(email);
         });
@@ -386,6 +391,10 @@ registerActions({
             await routeSignedIn();
         });
     }
+});
+
+document.getElementById("signupRole").addEventListener("change", (e) => {
+    document.getElementById("signupRoleNote").classList.toggle("hidden", e.target.value === "student");
 });
 
 document.getElementById("signupCode").addEventListener("input", (e) => {

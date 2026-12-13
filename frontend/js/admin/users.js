@@ -9,7 +9,7 @@ async function loadManagedUsers() {
     const root = document.querySelector(".admin-users-table");
     if (!root) return;
     root.innerHTML = loadingHtml("Loading users...");
-    const { data, error } = await sb.from("profiles").select("id,full_name,email,role,status,department:departments(code)").order("created_at", { ascending: false }).limit(500);
+    const { data, error } = await sb.from("profiles").select("id,full_name,email,role,status,requested_role,department:departments(code)").order("created_at", { ascending: false }).limit(500);
     if (error) { root.innerHTML = errorHtml(friendlyError(error), "loadManagedUsers"); return; }
     managedUsers = data || []; renderManagedUsers();
 }
@@ -18,9 +18,50 @@ function renderManagedUsers() {
     const root = document.querySelector(".admin-users-table");
     const search = document.getElementById("userSearch").value.trim().toLowerCase();
     const role = document.getElementById("userRoleFilter").value.toLowerCase();
-    const rows = managedUsers.filter(user => (!search || `${user.full_name} ${user.email}`.toLowerCase().includes(search)) && (!role || user.role === role));
+    const requestFilter = document.getElementById("userRequestFilter");
+    const onlyRequests = !!requestFilter && requestFilter.value === "pending";
+    const rows = managedUsers.filter(user => (!search || `${user.full_name} ${user.email}`.toLowerCase().includes(search)) && (!role || user.role === role) && (!onlyRequests || hasPendingRoleRequest(user)));
     if (!rows.length) { root.innerHTML = emptyStateHtml("No users found", "Try a different search.", "users"); return; }
-    root.innerHTML = `<table><thead><tr><th></th><th>Name</th><th>Role</th><th>Department</th><th>Status</th><th></th></tr></thead><tbody>${rows.map(user => `<tr><td><input class="grading-checkbox admin-user-checkbox" type="checkbox" data-user-id="${escapeHtml(user.id)}" aria-label="Select ${escapeHtml(user.email)}"></td><td>${escapeHtml(user.full_name || user.email)}<div class="small muted">${escapeHtml(user.email)}</div></td><td>${escapeHtml(capitalize(user.role))}</td><td>${escapeHtml(user.department?.code || "—")}</td><td>${escapeHtml(capitalize(user.status))}</td><td><div class="form-actions"><button class="btn btn-ghost btn-sm" data-action="changeUserRole" data-user-id="${escapeHtml(user.id)}">Role</button><button class="btn btn-ghost btn-sm" data-action="sendUserPasswordReset" data-user-id="${escapeHtml(user.id)}">Reset password</button><button class="btn btn-ghost btn-sm" data-action="resetUserMfa" data-user-id="${escapeHtml(user.id)}">Reset MFA</button></div></td></tr>`).join("")}</tbody></table>`;
+    root.innerHTML = `<table><thead><tr><th></th><th>Name</th><th>Role</th><th>Department</th><th>Status</th><th></th></tr></thead><tbody>${rows.map(user => `<tr><td><input class="grading-checkbox admin-user-checkbox" type="checkbox" data-user-id="${escapeHtml(user.id)}" aria-label="Select ${escapeHtml(user.email)}"></td><td>${escapeHtml(user.full_name || user.email)}<div class="small muted">${escapeHtml(user.email)}</div></td><td>${escapeHtml(capitalize(user.role))}${hasPendingRoleRequest(user) ? `<div><span class="badge badge--warning">Requested: ${escapeHtml(capitalize(user.requested_role))}</span></div>` : ""}</td><td>${escapeHtml(user.department?.code || "—")}</td><td>${escapeHtml(capitalize(user.status))}</td><td><div class="form-actions">${hasPendingRoleRequest(user) ? `<button class="btn btn-primary btn-sm" data-action="approveRoleRequest" data-user-id="${escapeHtml(user.id)}">Approve</button><button class="btn btn-ghost btn-sm" data-action="rejectRoleRequest" data-user-id="${escapeHtml(user.id)}">Reject</button>` : ""}<button class="btn btn-ghost btn-sm" data-action="changeUserRole" data-user-id="${escapeHtml(user.id)}">Role</button><button class="btn btn-ghost btn-sm" data-action="sendUserPasswordReset" data-user-id="${escapeHtml(user.id)}">Reset password</button><button class="btn btn-ghost btn-sm" data-action="resetUserMfa" data-user-id="${escapeHtml(user.id)}">Reset MFA</button></div></td></tr>`).join("")}</tbody></table>`;
+}
+
+function hasPendingRoleRequest(user) {
+    return (user.requested_role === "teacher" || user.requested_role === "admin") && user.requested_role !== user.role;
+}
+
+async function clearRoleRequest(userId) {
+    const { error } = await sb.from("profiles").update({ requested_role: null }).eq("id", userId);
+    if (error) throw error;
+}
+
+async function approveRoleRequest(element) {
+    const user = managedUsers.find(item => item.id === element.dataset.userId);
+    if (!user || !hasPendingRoleRequest(user)) return;
+    const requested = user.requested_role;
+    const who = escapeHtml(user.full_name || user.email);
+    if (!await confirmDialog("Approve role request", `<p>Change ${who} (${escapeHtml(user.email)}) from ${escapeHtml(user.role)} to ${escapeHtml(requested)}?</p>`, "Approve")) return;
+    if (requested === "admin" && !await confirmDialog("Grant administrator access", `<p><strong>This gives full administrator access</strong> to ${who} (${escapeHtml(user.email)}). Only continue if you have verified this person.</p>`, "Grant admin access", true)) return;
+    try {
+        await callFunction("admin-users", { action: "set_role", user_ids: [user.id], role: requested });
+    } catch (error) { showToast(friendlyError(error), "error"); return; }
+    try {
+        await clearRoleRequest(user.id);
+        showToast("Request approved");
+    } catch (error) { showToast("Role updated, but the request could not be cleared: " + friendlyError(error), "error"); }
+    loadManagedUsers();
+    if (typeof loadAdminDashboard === "function") loadAdminDashboard();
+}
+
+async function rejectRoleRequest(element) {
+    const user = managedUsers.find(item => item.id === element.dataset.userId);
+    if (!user || !hasPendingRoleRequest(user)) return;
+    if (!await confirmDialog("Reject role request", `<p>Reject the ${escapeHtml(user.requested_role)} request from ${escapeHtml(user.full_name || user.email)}? They will stay a ${escapeHtml(user.role)}.</p>`, "Reject", true)) return;
+    try {
+        await clearRoleRequest(user.id);
+        showToast("Request rejected");
+        loadManagedUsers();
+        if (typeof loadAdminDashboard === "function") loadAdminDashboard();
+    } catch (error) { showToast(friendlyError(error), "error"); }
 }
 
 async function changeSelectedUserStatus(element) {
@@ -59,6 +100,7 @@ function openChangeRoleDialog(element) {
             if (role === user.role) return;
             try {
                 await callFunction("admin-users", { action: "set_role", user_ids: [user.id], role });
+                if (user.requested_role === role) await sb.from("profiles").update({ requested_role: null }).eq("id", user.id);
                 showToast("Role updated");
                 loadManagedUsers();
             } catch (error) { showToast(friendlyError(error), "error"); return false; }

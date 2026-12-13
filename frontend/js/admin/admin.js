@@ -37,10 +37,11 @@ function renderStorageList(buckets) {
 
 async function loadAdminDashboard() {
     const errorRoot = document.querySelector(".admin-dashboard-error");
-    const [summaryRes, enrollmentsRes, logsRes] = await Promise.all([
+    const [summaryRes, enrollmentsRes, logsRes, requestsRes] = await Promise.all([
         sb.rpc("admin_system_summary"),
         sb.from("enrollments").select("student_id", { count: "exact", head: true }),
-        sb.rpc("admin_access_logs", { p_limit: 8, p_before: null, p_action: null, p_actor: null })
+        sb.rpc("admin_access_logs", { p_limit: 8, p_before: null, p_action: null, p_actor: null }),
+        sb.from("profiles").select("id", { count: "exact", head: true }).not("requested_role", "is", null)
     ]);
     if (errorRoot) errorRoot.innerHTML = summaryRes.error ? errorHtml(friendlyError(summaryRes.error), "reloadAdminDashboard") : "";
 
@@ -63,6 +64,7 @@ async function loadAdminDashboard() {
         });
     }
     if (!enrollmentsRes.error) setStat("enrollments", fmtNumber(enrollmentsRes.count));
+    if (!requestsRes.error) setStat("role_requests", fmtNumber(requestsRes.count || 0));
     if (logsRes.error) {
         const root = document.querySelector(".admin-activity-list");
         if (root) root.innerHTML = errorHtml(friendlyError(logsRes.error), "reloadAdminDashboard");
@@ -78,6 +80,8 @@ registerActions({
     resetUserMfa: resetManagedUserMfa,
     newUser: openCreateUserDialog,
     changeUserRole: openChangeRoleDialog,
+    approveRoleRequest,
+    rejectRoleRequest,
     sendUserPasswordReset: sendManagedUserPasswordReset,
     resolveReport: item => moderateReport(item, false),
     removeListing: item => moderateReport(item, true),
