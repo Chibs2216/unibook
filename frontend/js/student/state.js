@@ -6,6 +6,49 @@ let hostelProfile = null;
 let openConnectionId = null;
 let chatChannel = null;
 
+const AI_MODEL_CHOICES = [
+    { id: "gemini-2.5-pro", label: "Gemini 2.5 Pro", hint: "Best quality, slowest" },
+    { id: "gemini-2.5-flash", label: "Gemini 2.5 Flash", hint: "Balanced" },
+    { id: "gemini-2.5-flash-lite", label: "Gemini 2.5 Flash-Lite", hint: "Fastest, cheapest" }
+];
+const AI_MODEL_KEY = "unibook.aiModel";
+const AI_MODEL_DEFAULT = "gemini-2.5-flash";
+
+function getAiModel() {
+    let saved = null;
+    try { saved = localStorage.getItem(AI_MODEL_KEY); } catch (e) {  }
+    return AI_MODEL_CHOICES.some(m => m.id === saved) ? saved : AI_MODEL_DEFAULT;
+}
+
+function aiModelLabel(id) {
+    const found = AI_MODEL_CHOICES.find(m => m.id === id);
+    return found ? found.label : String(id || "");
+}
+
+function aiModelOptionsHtml() {
+    const current = getAiModel();
+    return AI_MODEL_CHOICES.map(m =>
+        `<option value="${escapeHtml(m.id)}"${m.id === current ? " selected" : ""}>${escapeHtml(m.label)} (${escapeHtml(m.hint)})</option>`).join("");
+}
+
+function aiModelSelectHtml(extraClass) {
+    return `<select class="field ai-model-select ${extraClass || ""}" aria-label="AI model" title="AI model" style="width:auto;max-width:100%;">${aiModelOptionsHtml()}</select>`;
+}
+
+function fillAiModelSelects() {
+    document.querySelectorAll("select.ai-model-select").forEach(sel => {
+        if (!sel.options.length) sel.innerHTML = aiModelOptionsHtml();
+        sel.value = getAiModel();
+    });
+}
+
+document.addEventListener("change", (e) => {
+    if (!e.target.classList || !e.target.classList.contains("ai-model-select")) return;
+    if (!AI_MODEL_CHOICES.some(m => m.id === e.target.value)) return;
+    try { localStorage.setItem(AI_MODEL_KEY, e.target.value); } catch (err) {  }
+    fillAiModelSelects();
+});
+
 const SUBMISSION_MAX_BYTES = 25 * 1024 * 1024;
 const SUBMISSION_TYPES = [
     "application/pdf", "application/msword",

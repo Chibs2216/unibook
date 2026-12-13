@@ -29,6 +29,7 @@
     <link rel="stylesheet" href="../style/app/progress.css">
     <link rel="stylesheet" href="../style/app/chat.css">
     <link rel="stylesheet" href="../style/app/misc.css">
+    <link rel="stylesheet" href="../style/teacher.css">
 </head>
 
 <body>
@@ -314,25 +315,7 @@
                     <button class="btn btn-primary btn-sm" data-action="newCourse">Add Course</button>
                 </div>
 
-                <div class="teacher-course-list">
-
-                <div class="list-row-wrapper">
-                    <button class="list-row-main" data-action="editCourse" data-course-id="web-eng">
-                        <div class="title">Web Engineering</div>
-                        <div class="meta">2nd Semester 2026 • 32 students</div>
-                    </button>
-                    <svg class="icon" aria-hidden="true"><use href="#icon-edit"></use></svg>
-                </div>
-
-                <div class="list-row-wrapper">
-                    <button class="list-row-main" data-action="editCourse" data-course-id="db-mgmt">
-                        <div class="title">Database Management</div>
-                        <div class="meta">2nd Semester 2026 • 28 students</div>
-                    </button>
-                    <svg class="icon" aria-hidden="true"><use href="#icon-edit"></use></svg>
-                </div>
-
-                </div>
+                <div class="teacher-course-list"></div>
 
             </div>
 
@@ -341,13 +324,18 @@
                 <h3 class="course-form-title">Edit Course</h3>
 
                 <div class="field-group">
+                    <label for="courseCode">Course code</label>
+                    <input class="field" id="courseCode" name="courseCode" maxlength="20">
+                </div>
+
+                <div class="field-group">
                     <label for="courseTitle">Course title</label>
                     <input class="field" id="courseTitle" name="courseTitle">
                 </div>
 
                 <div class="field-group">
                     <label for="courseTerm">Term</label>
-                    <input class="field" id="courseTerm" name="courseTerm">
+                    <select class="field" id="courseTerm" name="courseTerm"></select>
                 </div>
 
                 <div class="field-group">
@@ -355,17 +343,61 @@
                     <textarea class="field" id="courseDescription" name="courseDescription"></textarea>
                 </div>
 
-                <h3>Materials Upload</h3>
-
-                <div class="dropzone">
-                    <svg class="icon" aria-hidden="true"><use href="#icon-upload"></use></svg>
-                    <p>Drag and drop files here, or click to browse</p>
-                </div>
-
                 <div style="display:flex; gap:10px; margin-top:16px;">
                     <button class="btn btn-primary" data-action="saveCourse">Save Course</button>
                     <button class="btn btn-ghost" data-action="cancelCourse">Cancel</button>
                 </div>
+
+            </div>
+
+            <div class="panel course-content-builder hidden">
+
+                <h3>Course Content</h3>
+                <p class="muted small">Changes here are saved to the course immediately.</p>
+
+                <h4>Modules</h4>
+                <div class="course-modules-list"></div>
+                <div class="builder-row">
+                    <input class="field" id="moduleTitle" placeholder="New module title" maxlength="120">
+                    <button class="btn btn-ghost btn-sm" data-action="addModule">Add Module</button>
+                </div>
+
+                <h4>Materials</h4>
+                <div class="course-materials-list"></div>
+                <div class="builder-row">
+                    <input class="field" id="materialTitle" placeholder="Material title (defaults to file name)" maxlength="160">
+                    <select class="field" id="materialModule"></select>
+                </div>
+                <div class="builder-row">
+                    <input class="field" id="materialUrl" type="url" placeholder="Link URL (optional, instead of a file)">
+                    <button class="btn btn-ghost btn-sm" data-action="addMaterialLink">Add Link</button>
+                </div>
+                <input type="file" id="materialFile" class="hidden" accept=".pdf,.doc,.docx,.ppt,.pptx,.txt,.md,.png,.jpg,.jpeg,.webp,.mp4,.webm">
+                <div class="dropzone" id="materialDropzone" data-action="pickMaterialFile" tabindex="0" role="button">
+                    <svg class="icon" aria-hidden="true"><use href="#icon-upload"></use></svg>
+                    <p>Drag and drop a file here, or click to browse (up to 50 MB)</p>
+                </div>
+
+                <h4>Assignments</h4>
+                <div class="course-assignments-list"></div>
+                <form class="builder-assignment-form" data-submit="addAssignment">
+                    <div class="builder-row">
+                        <input class="field" id="assignmentTitle" placeholder="Assignment title" maxlength="160" required>
+                        <select class="field" id="assignmentKind">
+                            <option value="assignment">Assignment</option>
+                            <option value="quiz">Quiz</option>
+                            <option value="lab">Lab</option>
+                            <option value="exam">Exam</option>
+                            <option value="project">Project</option>
+                        </select>
+                    </div>
+                    <div class="builder-row">
+                        <input class="field" id="assignmentDue" type="datetime-local" aria-label="Due date">
+                        <input class="field" id="assignmentPoints" type="number" min="1" max="9999" step="0.01" value="100" aria-label="Max points">
+                    </div>
+                    <textarea class="field" id="assignmentDescription" placeholder="Instructions (optional)"></textarea>
+                    <button class="btn btn-ghost btn-sm" type="submit">Add Assignment</button>
+                </form>
 
             </div>
 
@@ -376,8 +408,20 @@
             <div class="panel">
 
                 <div class="panel-header">
+                    <h3>Bulk Return</h3>
+                </div>
+                <p class="muted small">Release graded work to students all at once. Only grades that are saved but not yet released are affected.</p>
+                <div class="builder-row">
+                    <select class="field" id="bulkReturnTarget" aria-label="Assignment or course to release"></select>
+                    <button class="btn btn-primary btn-sm" data-action="bulkReturn">Release Grades</button>
+                </div>
+
+            </div>
+
+            <div class="panel">
+
+                <div class="panel-header">
                     <h3>Grading Queue</h3>
-                    <button class="btn btn-ghost btn-sm" data-action="bulkReturn">Bulk Return</button>
                 </div>
 
                 <div class="grading-queue"></div>
@@ -407,23 +451,25 @@
                     <thead>
                         <tr>
                             <th>Course</th>
+                            <th>Students</th>
                             <th>Avg. Grade</th>
                             <th>Submission Rate</th>
+                            <th>Attendance</th>
                         </tr>
                     </thead>
-                    <tbody>
-                        <tr>
-                            <td>Web Engineering</td>
-                            <td>A-</td>
-                            <td>94%</td>
-                        </tr>
-                        <tr>
-                            <td>Database Management</td>
-                            <td>B+</td>
-                            <td>88%</td>
-                        </tr>
-                    </tbody>
+                    <tbody class="analytics-summary-body"></tbody>
                 </table>
+
+            </div>
+
+            <div class="panel">
+
+                <div class="panel-header">
+                    <h3>Course Detail</h3>
+                    <select class="field" id="analyticsCourse" aria-label="Course"></select>
+                </div>
+
+                <div class="analytics-detail"></div>
 
             </div>
 
@@ -558,6 +604,8 @@
 <script src="../js/teacher/dashboard.js"></script>
 <script src="../js/teacher/grading.js"></script>
 <script src="../js/teacher/announcements.js"></script>
+<script src="../js/teacher/courses.js"></script>
+<script src="../js/teacher/analytics.js"></script>
 <script src="../js/teacher/teacher.js"></script>
 
 </body>

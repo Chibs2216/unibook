@@ -5,8 +5,6 @@ const REASON_MESSAGES = {
     no_profile: "Your account is not set up yet. Contact an administrator."
 };
 
-// Demo and test accounts skip forced MFA setup so anyone can try the app.
-// The server only requires MFA when the account has an authenticator or require_mfa is on.
 const MFA_EXEMPT_EMAIL = /@(unibook\.test|test\.com)$/i;
 
 let challengeFactorId = null;
@@ -150,39 +148,6 @@ registerActions({
             }
             form.querySelector("#password").value = "";
             await routeSignedIn();
-        });
-    },
-
-    signUp: async (form) => {
-        const role = form.querySelector("#signupRole")?.value || "student";
-        const fullName = form.querySelector("#signupName").value.trim();
-        const email = form.querySelector("#signupEmail").value.trim();
-        const password = form.querySelector("#signupPassword").value;
-        if (!["student", "teacher", "admin"].includes(role)) return setMessage("signup", "Select a valid role.");
-        if (!fullName || !email || !password) return setMessage("signup", "Fill in every field.");
-        if (password.length < 10) return setMessage("signup", "Use at least 10 characters for your password.");
-        if (password !== form.querySelector("#signupPassword2").value) return setMessage("signup", "The two passwords don't match.");
-
-        await withBusy(form.querySelector('button[type="submit"]'), async () => {
-            setMessage("signup", "");
-            const emailRedirectTo = window.location.href.split("?")[0].split("#")[0];
-            const { data, error } = await sb.auth.signUp({
-                email, password,
-                options: { data: { full_name: fullName, role }, emailRedirectTo }
-            });
-            if (error) {
-                if (/signups? not allowed|disabled/i.test(error.message)) {
-                    return setMessage("signup", "Sign-up is currently closed. Contact the university office.");
-                }
-                if (/already registered|already exists/i.test(error.message)) {
-                    return setMessage("signup", "An account with that email already exists. Sign in instead.");
-                }
-                return setMessage("signup", friendlyError(error));
-            }
-            form.reset();
-            if (data.session) return routeSignedIn();
-
-            setMessage("signup", "Almost done! Check your email and click the confirmation link, then sign in.", true);
         });
     },
 

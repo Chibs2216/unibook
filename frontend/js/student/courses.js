@@ -181,6 +181,7 @@ function materialBlockHtml(m) {
                 </span>
                 <span class="form-actions" style="margin-top:0;">
                     <button class="btn btn-ghost" data-action="openMaterial" data-material-id="${m.id}">${icon("eye", "icon-sm")} Open</button>
+                    ${canSummarize ? aiModelSelectHtml() : ""}
                     ${canSummarize ? `<button class="btn btn-ghost" data-action="summarizeMaterial" data-length="short">${icon("ai", "icon-sm")} Summarize with AI</button>` : ""}
                     ${canSummarize ? `<button class="btn btn-ghost" data-action="askAboutMaterial" data-material-id="${m.id}">${icon("message", "icon-sm")} Ask AI</button>` : ""}
                 </span>
@@ -242,10 +243,11 @@ async function summarizeMaterial(el, regenerate) {
     summaryEl.innerHTML = `<p class="summary-loading">${regenerate ? "Writing a new" : "Generating the"} ${length} summary. This can take a few seconds...</p>`;
 
     try {
-        const result = await callFunction("summarize-material", { material_id: materialId, length, regenerate: !!regenerate });
+        const result = await callFunction("summarize-material", { material_id: materialId, length, regenerate: !!regenerate, model: getAiModel() });
         summaryEl.innerHTML = `
             <strong>AI summary</strong>
             <span class="tag tag--purple">${length === "detailed" ? "Detailed" : "Short"}</span>
+            ${result.model ? `<span class="muted small"> · ${escapeHtml(aiModelLabel(result.model))}</span>` : ""}
             ${result.cached ? '<span class="muted small"> · saved summary</span>' : ""}
             <p class="material-text" style="margin-top: var(--space-2);">${escapeHtml(result.summary)}</p>
             <p class="field-hint">AI summaries can miss details. Check the material for anything important.</p>
@@ -257,7 +259,7 @@ async function summarizeMaterial(el, regenerate) {
                 <button class="btn btn-ghost btn-sm" data-action="hideSummary">Hide</button>
             </div>`;
     } catch (err) {
-        const unavailable = ["ai_unavailable", "ai_disabled", "ai_busy", "unsupported", "too_large"].includes(err.code);
+        const unavailable = ["ai_unavailable", "ai_disabled", "ai_busy", "unsupported", "too_large", "invalid_model"].includes(err.code);
         summaryEl.innerHTML = `
             <div class="${unavailable ? "banner banner--warning" : "banner banner--danger"}" role="alert" style="margin-bottom:0;">
                 ${icon("alert")}

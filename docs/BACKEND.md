@@ -4,7 +4,7 @@ Project: `ubrkrppiscxtoivytujy` · API URL: `https://ubrkrppiscxtoivytujy.supaba
 
 The backend is Supabase: Postgres with row level security (RLS) as the permission layer,
 Supabase Auth for sign-in and MFA, Storage for files, Realtime for live updates, and four
-Edge Functions for work that needs secrets or the Auth admin API.
+Edge Functions in source (four deployed) for work that needs secrets or the Auth admin API.
 
 ```
 supabase/
@@ -18,10 +18,13 @@ supabase/
 | Step | Where | Status |
 |---|---|---|
 | Migrations 1-5 and 7 | applied to the project | done |
-| Migration 6 (`policy_tuning`, performance only) | needs approval when applied | **pending** |
-| Edge functions (5) | deployed | done |
-| `ANTHROPIC_API_KEY` secret for the AI summarizer and study chat (optional `ANTHROPIC_MODEL`, default `claude-haiku-5-5`) | Dashboard > Edge Functions > Secrets | **to do** |
-| Turn off public sign-ups (admins create accounts) | Dashboard > Authentication > Sign In / Providers | **to do** |
+| Migration 6 (`policy_tuning`, performance only) | applied (recorded as version `20261213140731`; the repo file is `20261108000006`) | done |
+| Edge functions `admin-users`, `mfa-recovery`, `dispatch-emails`, `summarize-material` | deployed (ACTIVE, JWT verification on) | done |
+| Edge function `study-chat` | deployed (v1) | done; needs `AI_API_KEY` |
+| `AI_API_KEY` secret for the AI summarizer, study chat and grade advice (optional `AI_BASE_URL`, default Google Gemini OpenAI-compatible endpoint; optional `AI_MODEL`, default `gemini-2.5-flash`; works with Groq/OpenRouter too; legacy `ANTHROPIC_API_KEY` still works if `AI_API_KEY` is unset) | Dashboard > Edge Functions > Secrets | **to do** |
+| Vertex AI provider: set `AI_PROVIDER=vertex` and `GCP_API_KEY` (a Vertex AI express-mode API key; `AI_API_KEY` is reused if `GCP_API_KEY` is unset). Calls go to the global native `generateContent` endpoint with the key in the `x-goog-api-key` header; `AI_MODEL` defaults to `gemini-2.5-flash` (express mode supports only a short model list, e.g. gemini-2.5-flash, gemini-2.5-pro, gemini-2.5-flash-lite). Optional secondary: with no API key, a service account via `GCP_SERVICE_ACCOUNT_JSON` (full JSON key), optional `GCP_PROJECT_ID` and `GCP_LOCATION` (default `us-central1`). The service-account path requires a billing-enabled GCP project with the Vertex AI API enabled and the service account holding the 'Vertex AI User' role. | Dashboard > Edge Functions > Secrets | optional |
+| Turn off public sign-ups (admins create accounts). The sign-in page no longer has a sign-up form, but the Auth endpoint accepts sign-ups until this is off | Dashboard > Authentication > Sign In / Providers | **to do** |
+| Enable leaked-password protection (security advisor warning) | Dashboard > Authentication > Password security | **to do** |
 | Enable TOTP MFA (on by default) | Dashboard > Authentication > Multi-Factor | check |
 | Demo data (`supabase/seed.sql`) | SQL editor, once | **optional** |
 | Email: `RESEND_API_KEY`, `EMAIL_FROM` secrets, then schedule `dispatch-emails` | Dashboard | optional |
@@ -97,8 +100,9 @@ Where two foreign keys point at `profiles`, name the one you mean, e.g. `teacher
 | Enrolled courses | `from('enrollments').select('section, course:courses(*, term:terms(name), teacher:profiles!courses_teacher_id_fkey(full_name))')` |
 | Course detail | `from('courses').select('*, course_modules(*), materials(*), announcements(*)').eq('id', id)` |
 | Open a material file | `storage.from('course-materials').createSignedUrl(path, 3600)` |
-| AI summary | `functions.invoke('summarize-material', { body: { material_id, length: 'short' \| 'detailed', regenerate } })` |
-| AI study chat | `functions.invoke('study-chat', { body: { messages: [{ role, content }], course_id?, material_id? } })` (stateless; the browser sends the recent history) |
+| AI summary | `functions.invoke('summarize-material', { body: { material_id, length: 'short' \| 'detailed', regenerate, model? } })` |
+| AI model (all three AI functions) | optional `model`: `gemini-2.5-pro` \| `gemini-2.5-flash` \| `gemini-2.5-flash-lite`; else 400 `invalid_model`. Responses include `model`. `grade-prediction` takes `{ model? }`. Pro uses thinkingBudget 256 plus 1024 extra output tokens; Flash and Flash-Lite 512. No quota weighting (needs schema change). |
+| AI study chat | `functions.invoke('study-chat', { body: { messages: [{ role, content }], course_id?, material_id?, model? } })` (stateless; the browser sends the recent history) |
 | Assignments | `from('assignments').select('*, submissions(status, submitted_at, grades(score, feedback, released_at))')` |
 | Submit | upload to `submissions/{assignment_id}/{user_id}/{file}`, then `from('submissions').upsert({ assignment_id, student_id, body, file_paths }, { onConflict: 'assignment_id,student_id' })` (editable until graded) |
 | Grades (released only) | `from('course_results').select('*')` |

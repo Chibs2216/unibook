@@ -1,4 +1,3 @@
-/* AI Study Helper: a chat that can optionally be grounded in one course material. */
 
 let studyHistory = [];
 let studyMaterialsCache = {};
@@ -12,13 +11,17 @@ function studyContext() {
     };
 }
 
+function aiModelNote(model) {
+    return model ? ` <span class="muted small">(${escapeHtml(aiModelLabel(model))})</span>` : "";
+}
+
 function renderStudyChat(pending) {
     const log = document.getElementById("studyChatLog");
     const rows = [`<div class="chat-msg ai"><span class="muted small">AI study helper</span><div class="chat-text">${escapeHtml(STUDY_WELCOME)}</div></div>`];
     studyHistory.forEach(m => {
         rows.push(m.role === "user"
             ? `<div class="chat-msg mine"><div class="chat-text">${escapeHtml(m.content)}</div></div>`
-            : `<div class="chat-msg ai"><span class="muted small">AI study helper</span><div class="chat-text">${escapeHtml(m.content)}</div></div>`);
+            : `<div class="chat-msg ai"><span class="muted small">AI study helper${aiModelNote(m.model)}</span><div class="chat-text">${escapeHtml(m.content)}</div></div>`);
     });
     if (pending) rows.push(`<div class="chat-msg ai"><span class="summary-loading">Thinking...</span></div>`);
     log.innerHTML = rows.join("");
@@ -76,6 +79,7 @@ async function loadStudyHelper(options) {
     } else if (!document.getElementById("studyMaterial").options.length || courseSelect.value === "") {
         await fillStudyMaterials(courseSelect.value, null);
     }
+    fillAiModelSelects();
     renderStudyChat(false);
     document.getElementById("studyInput").focus();
 }
@@ -93,17 +97,18 @@ async function sendStudyMessage(form) {
     await withBusy(form.querySelector('button[type="submit"]'), async () => {
         try {
             const result = await callFunction("study-chat", {
-                messages: studyHistory,
+                messages: studyHistory.map(m => ({ role: m.role, content: m.content })),
                 course_id: context.courseId,
-                material_id: context.materialId
+                material_id: context.materialId,
+                model: getAiModel()
             });
-            studyHistory.push({ role: "assistant", content: result.reply });
+            studyHistory.push({ role: "assistant", content: result.reply, model: result.model || null });
             renderStudyChat(false);
         } catch (err) {
             studyHistory.pop();
             input.value = text;
             renderStudyChat(false);
-            appendStudyError(err.code === "ai_disabled" || err.code === "ai_unavailable" || err.code === "ai_busy"
+            appendStudyError(["ai_disabled", "ai_unavailable", "ai_busy", "rate_limited", "unsupported", "mfa_required", "invalid_model"].includes(err.code)
                 ? err.message
                 : "The helper couldn't answer: " + friendlyError(err));
         }

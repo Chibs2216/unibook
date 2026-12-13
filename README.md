@@ -1,69 +1,68 @@
-# Academic Management
+# UniBook: Academic Management
 
-An academic management system with a built-in AI study helper (material summaries and a study chat) to streamline academic workflows, enhance student performance tracking, and automate administrative tasks.
+An academic management system for the Institute of Science & Technology (IST) with student, teacher and admin portals, plus an AI study helper (material summaries and a study chat) that runs through Supabase Edge Functions.
 
-## 🚀 Tech Stack
+## Tech Stack
 
 **Frontend**
-- HTML5
-- CSS3
-- JavaScript (Vanilla)
+- HTML5, CSS3 and vanilla JavaScript (no build step)
+- `@supabase/supabase-js` loaded from a CDN
 
-**Backend** — *Coming Soon*
+**Backend** (Supabase, project `ubrkrppiscxtoivytujy`)
+- Postgres with row level security, RPC functions and triggers
+- Supabase Auth with TOTP MFA and backup codes
+- Storage (private buckets) and Realtime
+- Deno / TypeScript Edge Functions: `admin-users`, `mfa-recovery`, `dispatch-emails`, `summarize-material`, `study-chat`, `grade-prediction`
 
-## 📁 Project Structure
+## Project Structure
 
 ```
-Ai-based-Academic-management/
-├── index.html
-├── css/
-│   └── style.css
-├── js/
-│   └── main.js
-├── assets/
-│   └── images/
-├── .gitignore
-└── README.md
+.
+├── index.html            public landing page
+├── frontend/
+│   ├── index.html        redirect to sign-in
+│   ├── pages/            index (sign-in), student, teacher, admin
+│   ├── js/               config, auth/, shared/, student/, teacher/, admin/
+│   └── style/            tokens, layouts, components, page styles
+├── supabase/
+│   ├── migrations/       schema, auth helpers, RLS, business logic, storage
+│   ├── functions/        Edge Functions
+│   └── seed.sql          demo data (disposable environments only)
+├── docs/BACKEND.md       backend API and operations notes
+├── handover.md           run, deploy and status notes
+└── UniBook_Frontend_PRD.md
 ```
 
-## 🛠️ Getting Started
+## Getting Started
 
-### Prerequisites
+Prerequisites: a modern browser and Python 3 (or any static file server).
 
-- A modern web browser (Chrome, Firefox, Edge, etc.)
-- A code editor (VS Code recommended)
+```bash
+git clone https://github.com/Chibs2216/Ai-based-Academic-management.git
+cd Ai-based-Academic-management
+python -m http.server 8080 --bind 127.0.0.1
+```
 
-### Installation
+Open `http://127.0.0.1:8080/` for the landing page or `http://127.0.0.1:8080/frontend/pages/index.html` to sign in. `frontend/js/config.js` points at the hosted Supabase project by default. Accounts are created by administrators; there is no public sign-up. See [handover.md](handover.md) and [docs/BACKEND.md](docs/BACKEND.md) for setup, deployment and the first admin account.
 
-1. **Clone the repository**
-   ```bash
-   git clone https://github.com/Chibs2216/Ai-based-Academic-management.git
-   ```
+## Features
 
-2. **Navigate to the project directory**
-   ```bash
-   cd Ai-based-Academic-management
-   ```
+- [x] Backend: Supabase schema, RLS, Auth with MFA, storage, realtime, Edge Functions
+- [x] Sign-in, password recovery, MFA and onboarding
+- [x] Student dashboard, courses, assignments, released grades, hostel roommate finder, chat (needs staging validation)
+- [x] Teacher dashboard, grading queue, grade release, announcements
+- [x] Attendance and GPA calculations in SQL
+- [x] Admin user list, bulk deactivation, MFA reset, hostel report moderation
+- [x] AI study helper: summaries and study chat deployed (needs the `AI_API_KEY` secret; not yet tested end to end)
+- [x] Teacher course builder, class analytics and bulk grade release (untested in browser)
+- [x] Admin course catalog, security logs, system settings and account actions (untested in browser)
+- [x] Grade prediction and insights (needs `AI_API_KEY` for advice text)
+- AI provider: default is an OpenAI-compatible endpoint via `AI_API_KEY`. Vertex AI provider: set `AI_PROVIDER=vertex` and `GCP_API_KEY` (a Vertex AI express-mode API key; `AI_API_KEY` is reused if `GCP_API_KEY` is unset). Calls go to the global native `generateContent` endpoint with the key in the `x-goog-api-key` header; `AI_MODEL` defaults to `gemini-2.5-flash` (express mode supports only a short model list, e.g. gemini-2.5-flash, gemini-2.5-pro, gemini-2.5-flash-lite). Optional secondary: with no API key, a service account via `GCP_SERVICE_ACCOUNT_JSON` (full JSON key), optional `GCP_PROJECT_ID` and `GCP_LOCATION` (default `us-central1`). The service-account path requires a billing-enabled GCP project with the Vertex AI API enabled and the service account holding the 'Vertex AI User' role. **Model picker:** `study-chat`, `summarize-material` and `grade-prediction` accept an optional `model` body field, strictly validated against the allowlist in `supabase/functions/_shared/llm.ts` (`gemini-2.5-pro`, `gemini-2.5-flash`, `gemini-2.5-flash-lite`; anything else returns 400 `invalid_model`; omitted means `AI_MODEL`, default `gemini-2.5-flash`). Responses include the `model` used. The picker applies to Vertex and the Gemini OpenAI endpoint only. Students choose in the UI; the choice is kept in localStorage. Every call still counts as one quota unit (no per-model weighting, which would need a schema change). The frontend list in `frontend/js/student/state.js` must match the backend allowlist.
 
-3. **Open in browser**
-   ```bash
-   # Simply open index.html in your browser, or use a live server
-   ```
+## Contributing
 
-## 📌 Features (Planned)
+Contributions are welcome. Feel free to open an issue or submit a pull request.
 
-- [ ] Student dashboard
-- [ ] Performance analytics
-- [x] AI study helper (material summaries and study chat)
-- [ ] Attendance tracking
-- [ ] Course management
-- [ ] Grade prediction & insights
-- [ ] Admin panel
-
-## 🤝 Contributing
-
-Contributions are welcome! Feel free to open an issue or submit a pull request.
-
-## 📄 License
+## License
 
 This project is licensed under the [MIT License](LICENSE).

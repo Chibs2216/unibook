@@ -191,6 +191,8 @@
 
         <section class="page" data-page="dashboard">
 
+            <div class="admin-dashboard-error"></div>
+
             <div class="cards">
 
                 <div class="card card--purple">
@@ -199,8 +201,8 @@
                     </div>
                     <div class="card-body">
                         <h3>Total Users</h3>
-                        <strong>642</strong>
-                        <p>Students, teachers &amp; admins</p>
+                        <strong data-stat="users_total">-</strong>
+                        <p data-stat-note="users_total">Students, teachers &amp; admins</p>
                     </div>
                     <svg class="card-watermark" aria-hidden="true"><use href="#icon-users"></use></svg>
                 </div>
@@ -211,8 +213,8 @@
                     </div>
                     <div class="card-body">
                         <h3>Active Courses</h3>
-                        <strong>34</strong>
-                        <p>Across all departments</p>
+                        <strong data-stat="courses_current">-</strong>
+                        <p data-stat-note="courses_current">Current term</p>
                     </div>
                     <svg class="card-watermark" aria-hidden="true"><use href="#icon-courses"></use></svg>
                 </div>
@@ -223,10 +225,34 @@
                     </div>
                     <div class="card-body">
                         <h3>Pending Reports</h3>
-                        <strong class="admin-pending-reports-count">2</strong>
-                        <p>Hostel finder moderation</p>
+                        <strong data-stat="pending_reports">-</strong>
+                        <p data-stat-note="pending_reports">Hostel finder moderation</p>
                     </div>
                     <svg class="card-watermark" aria-hidden="true"><use href="#icon-flag"></use></svg>
+                </div>
+
+                <div class="card card--green">
+                    <div class="card-icon">
+                        <svg class="icon" aria-hidden="true"><use href="#icon-pulse"></use></svg>
+                    </div>
+                    <div class="card-body">
+                        <h3>Active Today</h3>
+                        <strong data-stat="active_24h">-</strong>
+                        <p data-stat-note="active_24h">Signed in within 24 hours</p>
+                    </div>
+                    <svg class="card-watermark" aria-hidden="true"><use href="#icon-pulse"></use></svg>
+                </div>
+
+                <div class="card card--blue">
+                    <div class="card-icon">
+                        <svg class="icon" aria-hidden="true"><use href="#icon-clipboard"></use></svg>
+                    </div>
+                    <div class="card-body">
+                        <h3>Enrollments</h3>
+                        <strong data-stat="enrollments">-</strong>
+                        <p data-stat-note="enrollments">Student course enrollments</p>
+                    </div>
+                    <svg class="card-watermark" aria-hidden="true"><use href="#icon-clipboard"></use></svg>
                 </div>
 
                 <div class="card card--green">
@@ -234,11 +260,35 @@
                         <svg class="icon" aria-hidden="true"><use href="#icon-shield"></use></svg>
                     </div>
                     <div class="card-body">
-                        <h3>System Health</h3>
-                        <strong>99.9%</strong>
-                        <p>Uptime this month</p>
+                        <h3>MFA Enrolled</h3>
+                        <strong data-stat="mfa_enrolled">-</strong>
+                        <p data-stat-note="mfa_enrolled">Users with an authenticator app</p>
                     </div>
                     <svg class="card-watermark" aria-hidden="true"><use href="#icon-shield"></use></svg>
+                </div>
+
+                <div class="card card--purple">
+                    <div class="card-icon">
+                        <svg class="icon" aria-hidden="true"><use href="#icon-send"></use></svg>
+                    </div>
+                    <div class="card-body">
+                        <h3>Email Queue</h3>
+                        <strong data-stat="email_pending">-</strong>
+                        <p data-stat-note="email_pending">Waiting to be sent</p>
+                    </div>
+                    <svg class="card-watermark" aria-hidden="true"><use href="#icon-send"></use></svg>
+                </div>
+
+                <div class="card card--orange">
+                    <div class="card-icon">
+                        <svg class="icon" aria-hidden="true"><use href="#icon-alert"></use></svg>
+                    </div>
+                    <div class="card-body">
+                        <h3>Recent Errors</h3>
+                        <strong data-stat="errors_24h">-</strong>
+                        <p data-stat-note="errors_24h">Failed events in the last 24 hours</p>
+                    </div>
+                    <svg class="card-watermark" aria-hidden="true"><use href="#icon-alert"></use></svg>
                 </div>
 
             </div>
@@ -252,40 +302,10 @@
                             <svg class="icon" aria-hidden="true"><use href="#icon-pulse"></use></svg>
                             Recent System Activity
                         </h3>
+                        <button class="btn btn-ghost btn-sm" data-action="reloadAdminDashboard">Refresh</button>
                     </div>
 
-                    <div class="activity-item">
-                        <span class="activity-icon activity-icon--purple">
-                            <svg class="icon" aria-hidden="true"><use href="#icon-users"></use></svg>
-                        </span>
-                        <div class="activity-body">
-                            <div class="title">14 new student accounts created</div>
-                            <div class="meta">2nd Semester 2026 intake</div>
-                        </div>
-                        <span class="activity-time">Today</span>
-                    </div>
-
-                    <div class="activity-item">
-                        <span class="activity-icon activity-icon--orange">
-                            <svg class="icon" aria-hidden="true"><use href="#icon-flag"></use></svg>
-                        </span>
-                        <div class="activity-body">
-                            <div class="title">Hostel listing reported</div>
-                            <div class="meta">Awaiting moderation review</div>
-                        </div>
-                        <span class="activity-time">Yesterday</span>
-                    </div>
-
-                    <div class="activity-item">
-                        <span class="activity-icon activity-icon--blue">
-                            <svg class="icon" aria-hidden="true"><use href="#icon-courses"></use></svg>
-                        </span>
-                        <div class="activity-body">
-                            <div class="title">Computer Networks II added to catalog</div>
-                            <div class="meta">Dept. of CSE</div>
-                        </div>
-                        <span class="activity-time">2 days ago</span>
-                    </div>
+                    <div class="admin-activity-list"></div>
 
                 </div>
 
@@ -297,13 +317,7 @@
                             <h3 class="panel-title">Storage</h3>
                         </div>
 
-                        <div class="gauge gauge-lg" style="--gauge-color:var(--color-blue); --gauge-percent:62;">
-                            <div class="gauge-hole"></div>
-                            <div class="gauge-content">
-                                <strong>62%</strong>
-                                <span>of 500 GB used</span>
-                            </div>
-                        </div>
+                        <div class="admin-storage-list"></div>
 
                     </div>
 
@@ -319,13 +333,22 @@
 
                 <div class="panel-header">
                     <h3>All Users</h3>
-                    <button class="btn btn-ghost btn-sm" data-action="bulkUserAction" data-user-action="deactivate">
-                        Deactivate Selected
-                    </button>
+                    <div class="form-actions">
+                        <button class="btn btn-primary btn-sm" data-action="newUser">
+                            <svg class="icon icon-sm" aria-hidden="true"><use href="#icon-plus"></use></svg>
+                            Create Account
+                        </button>
+                        <button class="btn btn-ghost btn-sm" data-action="bulkUserAction" data-user-action="activate">
+                            Activate Selected
+                        </button>
+                        <button class="btn btn-ghost btn-sm" data-action="bulkUserAction" data-user-action="deactivate">
+                            Deactivate Selected
+                        </button>
+                    </div>
                 </div>
 
                 <div class="filter-row">
-                    <input class="field" id="userSearch" placeholder="Search by name...">
+                    <input class="field" id="userSearch" placeholder="Search by name or email...">
                     <select class="field" id="userRoleFilter">
                         <option value="">All Roles</option>
                         <option value="Student">Student</option>
@@ -357,26 +380,80 @@
 
             </div>
 
-            <div class="panel catalog-form hidden">
+            <form class="panel catalog-form hidden" data-submit="saveCatalogCourse">
 
                 <h3 class="catalog-form-title">Add Course</h3>
 
-                <div class="field-group">
-                    <label for="catalogCourseTitle">Course title</label>
-                    <input class="field" id="catalogCourseTitle">
+                <div class="form-grid">
+                    <div class="field-group">
+                        <label for="catalogCourseCode">Course code</label>
+                        <input class="field" id="catalogCourseCode" required maxlength="20" placeholder="CSE301">
+                    </div>
+                    <div class="field-group">
+                        <label for="catalogCourseTitle">Course title</label>
+                        <input class="field" id="catalogCourseTitle" required>
+                    </div>
+                    <div class="field-group">
+                        <label for="catalogCourseCredits">Credits</label>
+                        <input class="field" id="catalogCourseCredits" type="number" min="0.5" max="6" step="0.5" value="3" required>
+                    </div>
+                    <div class="field-group">
+                        <label for="catalogCourseDept">Department</label>
+                        <select class="field" id="catalogCourseDept"></select>
+                    </div>
+                    <div class="field-group">
+                        <label for="catalogCourseTerm">Term</label>
+                        <select class="field" id="catalogCourseTerm"></select>
+                    </div>
+                    <div class="field-group">
+                        <label for="catalogCourseTeacher">Teacher</label>
+                        <select class="field" id="catalogCourseTeacher"></select>
+                    </div>
                 </div>
 
                 <div class="field-group">
-                    <label for="catalogCourseDept">Department</label>
-                    <input class="field" id="catalogCourseDept">
+                    <label for="catalogCourseDescription">Description</label>
+                    <textarea class="field short" id="catalogCourseDescription"></textarea>
                 </div>
 
-                <div class="field-group">
-                    <label for="catalogCourseTerm">Term</label>
-                    <input class="field" id="catalogCourseTerm">
+                <label class="checkbox-row">
+                    <input type="checkbox" id="catalogCoursePublished" checked>
+                    Published (visible to all students)
+                </label>
+
+                <div class="form-actions">
+                    <button class="btn btn-primary" type="submit">Save Course</button>
+                    <button class="btn btn-ghost" type="button" data-action="cancelCatalogForm">Cancel</button>
                 </div>
 
-                <button class="btn btn-primary" data-action="saveCatalogCourse">Save Course</button>
+            </form>
+
+            <div class="panel">
+
+                <div class="panel-header">
+                    <h3>Departments</h3>
+                </div>
+                <div class="admin-department-list"></div>
+                <form class="filter-row" data-submit="addDepartment">
+                    <input class="field" id="deptCode" placeholder="Code (e.g. CSE)" required pattern="[A-Za-z]{2,10}" maxlength="10">
+                    <input class="field" id="deptName" placeholder="Department name" required>
+                    <button class="btn btn-primary" type="submit">Add Department</button>
+                </form>
+
+            </div>
+
+            <div class="panel">
+
+                <div class="panel-header">
+                    <h3>Terms</h3>
+                </div>
+                <div class="admin-term-list"></div>
+                <form class="filter-row" data-submit="addTerm">
+                    <input class="field" id="termName" placeholder="Term name" required>
+                    <input class="field" id="termStart" type="date" required aria-label="Start date">
+                    <input class="field" id="termEnd" type="date" required aria-label="End date">
+                    <button class="btn btn-primary" type="submit">Add Term</button>
+                </form>
 
             </div>
 
@@ -397,23 +474,21 @@
 
                 <h3>Security &amp; Access Logs</h3>
 
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Time</th>
-                            <th>User</th>
-                            <th>Action</th>
-                            <th>IP Address</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr><td>Today, 09:14</td><td>ms.akter</td><td>Login</td><td>10.0.0.14</td></tr>
-                        <tr><td>Today, 08:52</td><td>admin.root</td><td>Reset user MFA</td><td>10.0.0.2</td></tr>
-                        <tr><td>Yesterday, 22:03</td><td>unknown</td><td>Failed login attempt</td><td>203.0.113.5</td></tr>
-                        <tr><td>Yesterday, 17:40</td><td>mr.rahman</td><td>Published grades</td><td>10.0.0.31</td></tr>
-                        <tr><td>Aug 17, 11:05</td><td>admin.root</td><td>Deactivated user account</td><td>10.0.0.2</td></tr>
-                    </tbody>
-                </table>
+                <div class="filter-row">
+                    <input class="field" id="logActionFilter" placeholder="Filter by action (e.g. role_changed, login)">
+                    <select class="field" id="logSourceFilter" aria-label="Source">
+                        <option value="">All sources</option>
+                        <option value="app">App activity</option>
+                        <option value="auth">Sign-in events</option>
+                    </select>
+                    <button class="btn btn-ghost" data-action="searchLogs">Search</button>
+                </div>
+
+                <div class="admin-logs-table"></div>
+
+                <div class="form-actions admin-logs-more hidden">
+                    <button class="btn btn-ghost" data-action="loadMoreLogs">Load older entries</button>
+                </div>
 
             </div>
 
@@ -443,42 +518,13 @@
 
                 <h3>System Settings</h3>
 
-                <div class="settings-row">
-                    <div>
-                        <div class="settings-row-title">Require strong passwords</div>
-                        <div class="settings-row-desc">Enforce minimum password complexity at signup</div>
-                    </div>
-                    <label class="toggle">
-                        <input type="checkbox" checked>
-                        <span class="toggle-track"><span class="toggle-thumb"></span></span>
-                    </label>
-                </div>
+                <div class="admin-system-settings"></div>
 
-                <div class="settings-row">
-                    <div>
-                        <div class="settings-row-title">Allow self-registration</div>
-                        <div class="settings-row-desc">Let new students create their own accounts</div>
-                    </div>
-                    <label class="toggle">
-                        <input type="checkbox">
-                        <span class="toggle-track"><span class="toggle-thumb"></span></span>
-                    </label>
-                </div>
-
-                <div class="settings-row">
-                    <div>
-                        <div class="settings-row-title">Maintenance mode</div>
-                        <div class="settings-row-desc">Show a maintenance banner to all users</div>
-                    </div>
-                    <label class="toggle">
-                        <input type="checkbox">
-                        <span class="toggle-track"><span class="toggle-thumb"></span></span>
-                    </label>
-                </div>
-
-                <button class="btn btn-primary" style="margin-top: var(--space-4);" data-action="saveSettings">Save changes</button>
+                <button class="btn btn-primary" style="margin-top: var(--space-4);" data-action="saveSystemSettings">Save changes</button>
 
             </div>
+
+            <div id="settingsRoot"></div>
 
         </section>
 
@@ -499,6 +545,9 @@
 <script src="../js/shared/account-settings.js"></script>
 <script src="../js/shared/charts.js"></script>
 <script src="../js/admin/users.js"></script>
+<script src="../js/admin/catalog.js"></script>
+<script src="../js/admin/logs.js"></script>
+<script src="../js/admin/system-settings.js"></script>
 <script src="../js/admin/moderation.js"></script>
 <script src="../js/admin/admin.js"></script>
 

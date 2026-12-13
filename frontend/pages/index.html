@@ -64,44 +64,6 @@
             </form>
             <div class="auth-links">
                 <button class="link-btn" type="button" data-action="goStep" data-step-target="forgot">Forgot password?</button>
-                <button class="link-btn" type="button" data-action="goStep" data-step-target="signup">New student? Create an account</button>
-            </div>
-        </section>
-
-        <section class="auth-step hidden" data-step="signup">
-            <h2>Create an account</h2>
-            <p class="lead">Choose your role and enter your details.</p>
-            <form data-submit="signUp" novalidate>
-                <div class="field-group">
-                    <label for="signupRole">Are you a student, teacher, or admin?</label>
-                    <select class="field" id="signupRole" required>
-                        <option value="student">Student</option>
-                        <option value="teacher">Teacher</option>
-                        <option value="admin">Admin</option>
-                    </select>
-                </div>
-                <div class="field-group">
-                    <label for="signupName">Full name</label>
-                    <input class="field" id="signupName" autocomplete="name" required>
-                </div>
-                <div class="field-group">
-                    <label for="signupEmail">Email</label>
-                    <input class="field" type="email" id="signupEmail" autocomplete="email" placeholder="you@university.edu" required>
-                </div>
-                <div class="field-group">
-                    <label for="signupPassword">Password</label>
-                    <input class="field" type="password" id="signupPassword" minlength="10" autocomplete="new-password" required>
-                    <p class="field-hint">At least 10 characters.</p>
-                </div>
-                <div class="field-group">
-                    <label for="signupPassword2">Confirm password</label>
-                    <input class="field" type="password" id="signupPassword2" minlength="10" autocomplete="new-password" required>
-                </div>
-                <button class="btn btn-primary btn-block" type="submit">Create account</button>
-                <p class="auth-message" aria-live="polite"></p>
-            </form>
-            <div class="auth-links">
-                <button class="link-btn" type="button" data-action="goStep" data-step-target="login">Already have an account? Sign in</button>
             </div>
         </section>
 

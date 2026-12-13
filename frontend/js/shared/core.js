@@ -78,10 +78,6 @@ function capitalize(value) {
 
 const KIND_LABELS = { assignment: "Assignment", quiz: "Quiz", lab: "Lab", exam: "Exam", project: "Project" };
 
-/* ---------------------------------------------------------------------------
-   State snippets
---------------------------------------------------------------------------- */
-
 function emptyStateHtml(title, message, iconName) {
     return `
         <div class="empty-state">
@@ -103,7 +99,6 @@ function errorHtml(message, retryAction) {
         </div>`;
 }
 
-/* Turn any Supabase / network error into one sentence a user can act on. */
 function friendlyError(error) {
     if (!error) return "Something went wrong.";
     const message = error.message || String(error);
@@ -138,7 +133,6 @@ function showToast(message, kind) {
     }, kind === "error" ? 6000 : 3500);
 }
 
-/* Disable a button while an async action runs. */
 async function withBusy(button, task) {
     if (button) {
         button.disabled = true;
@@ -154,10 +148,6 @@ async function withBusy(button, task) {
     }
 }
 
-/* ---------------------------------------------------------------------------
-   Edge functions
---------------------------------------------------------------------------- */
-
 async function callFunction(name, body) {
     const { data, error } = await sb.functions.invoke(name, { body });
     if (!error) return data;
@@ -172,7 +162,7 @@ async function callFunction(name, body) {
                 code = payload.error.code || null;
             }
         }
-    } catch (e) { /* body was not JSON */ }
+    } catch (e) {  }
 
     const wrapped = new Error(message);
     wrapped.code = code;

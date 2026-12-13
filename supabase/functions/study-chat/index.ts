@@ -1,15 +1,18 @@
 import { createClient } from "npm:@supabase/supabase-js@2.119.0";
+import { callLLM, INVALID_MODEL_MESSAGE, isConfigured, resolveModel, type Msg, type Part } from "../_shared/llm.ts";
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
-const DEFAULT_MODEL = "claude-haiku-5-5";
 const MAX_HISTORY = 12;
 const MAX_MESSAGE_CHARS = 2000;
 const MAX_CONTEXT_CHARS = 40_000;
 const MAX_FILE_BYTES = 10 * 1024 * 1024;
+
+const RATE_LIMIT = Number(Deno.env.get("AI_RATE_LIMIT_PER_HOUR") || "20");
+const MAX_BODY_BYTES = 200000;
 
 function json(status: number, body: unknown): Response {
   return new Response(JSON.stringify(body), { status, headers: { ...CORS, "Content-Type": "application/json" } });
@@ -39,6 +42,7 @@ Deno.serve(async (req: Request) => {
   const { data: claimsData, error: claimsError } = await admin.auth.getClaims(token);
   if (claimsError || !claimsData?.claims?.sub) return fail(401, "unauthenticated", "Your session has expired. Sign in again.");
 
+  const userId = claimsData.claims.sub as string;
   const userClient = createClient(supabaseUrl, Deno.env.get("SUPABASE_ANON_KEY")!, {
     global: { headers: { Authorization: `Bearer ${token}` } },
     auth: { persistSession: false },
@@ -47,12 +51,17 @@ Deno.serve(async (req: Request) => {
   if (!account || account.status !== "active") return fail(403, "forbidden", "Your account is not active.");
   if (account.mfa?.required && !account.mfa?.satisfied) return fail(403, "mfa_required", "Verify with your authenticator app first.");
 
-  let body: { messages?: Turn[]; material_id?: string; course_id?: string };
+  let body: { messages?: Turn[]; material_id?: string; course_id?: string; model?: string };
   try {
-    body = await req.json();
+    const raw = await req.text();
+    if (raw.length > MAX_BODY_BYTES) return fail(413, "too_large", "That request is too large.");
+    body = JSON.parse(raw);
+    if (!body || typeof body !== "object") throw new Error("bad body");
   } catch {
     return fail(400, "bad_request", "Send a JSON body.");
   }
+  const model = resolveModel(body.model);
+  if (!model) return fail(400, "invalid_model", INVALID_MODEL_MESSAGE);
 
   const history = (Array.isArray(body.messages) ? body.messages : [])
     .filter((m) => m && (m.role === "user" || m.role === "assistant") && typeof m.content === "string" && m.content.trim())
@@ -63,10 +72,8 @@ Deno.serve(async (req: Request) => {
 
   const { data: setting } = await admin.from("app_settings").select("value").eq("key", "ai_summaries_enabled").maybeSingle();
   if (setting && setting.value === false) return fail(403, "ai_disabled", "The AI study helper is turned off by your administrator.");
-  const apiKey = Deno.env.get("ANTHROPIC_API_KEY");
-  if (!apiKey) return fail(503, "ai_unavailable", "The AI study helper isn't set up yet. Ask your administrator.");
+  if (!isConfigured()) return fail(503, "ai_unavailable", "The AI study helper isn't set up yet. Ask your administrator.");
 
-  // Optional context. Reads use the caller's session, so students only reach their own courses' materials.
   let courseLine = "";
   let materialText: string | null = null;
   let pdfBase64: string | null = null;
@@ -79,8 +86,9 @@ Deno.serve(async (req: Request) => {
   }
   if (body.material_id) {
     const { data: material } = await userClient
-      .from("materials").select("title, storage_path, mime_type, body_text, size_bytes").eq("id", body.material_id).maybeSingle();
+      .from("materials").select("title, course_id, storage_path, mime_type, body_text, size_bytes").eq("id", body.material_id).maybeSingle();
     if (!material) return fail(404, "not_found", "That material doesn't exist or you can't open it.");
+    if (body.course_id && material.course_id !== body.course_id) return fail(400, "bad_request", "That material isn't part of the selected course.");
     materialTitle = material.title;
     if (material.body_text && !material.storage_path) {
       materialText = material.body_text.slice(0, MAX_CONTEXT_CHARS);
@@ -99,6 +107,14 @@ Deno.serve(async (req: Request) => {
     }
   }
 
+  if (body.material_id && materialText === null && pdfBase64 === null) {
+    return fail(422, "unsupported", "That material can't be read by the helper (PDF or text only, up to 10 MB).");
+  }
+
+  const allowed = await admin.rpc("consume_ai_quota", { p_user: userId, p_feature: "study-chat", p_limit: RATE_LIMIT, p_window_seconds: 3600 });
+  if (allowed.error) { console.error("quota check failed", allowed.error.message); return fail(500, "internal", "Something went wrong. Try again."); }
+  if (!allowed.data) return fail(429, "rate_limited", "You've reached the hourly limit for the study helper. Try again a bit later.");
+
   const system = [
     "You are the UniBook study helper, an AI tutor for university students.",
     courseLine,
@@ -110,34 +126,24 @@ Deno.serve(async (req: Request) => {
     "Reply in the language the student writes in. Use plain text, not markdown headings.",
   ].filter(Boolean).join(" ");
 
-  const messages: { role: string; content: unknown }[] = history.map((m) => ({ role: m.role, content: m.content }));
+  const messages: Msg[] = history.map((m) => ({ role: m.role, content: m.content }));
   if (materialText !== null || pdfBase64 !== null) {
     const first = messages[0];
-    const blocks: unknown[] = [];
-    if (pdfBase64) blocks.push({ type: "document", source: { type: "base64", media_type: "application/pdf", data: pdfBase64 } });
-    blocks.push({
+    const parts: Part[] = [];
+    if (pdfBase64) parts.push({ type: "pdf", base64: pdfBase64, name: materialTitle ? `${materialTitle}.pdf` : undefined });
+    parts.push({
       type: "text",
-      text: `${materialText !== null ? `Material "${materialTitle}":\n<material>\n${materialText}\n</material>\n\n` : `The attached PDF is the material "${materialTitle}".\n\n`}${first.content}`,
+      text: `${materialText !== null ? `Material "${materialTitle}":\n<material>\n${materialText}\n</material>\n\n` : `The attached PDF is the material "${materialTitle}".\n\n`}${first.content as string}`,
     });
-    first.content = blocks;
+    first.content = parts;
   }
 
-  const model = Deno.env.get("ANTHROPIC_MODEL") || DEFAULT_MODEL;
-  let res: Response;
-  try {
-    res = await fetch("https://api.anthropic.com/v1/messages", {
-      method: "POST",
-      headers: { "x-api-key": apiKey, "anthropic-version": "2023-06-01", "content-type": "application/json" },
-      body: JSON.stringify({ model, max_tokens: 700, system, messages }),
-    });
-  } catch {
-    return fail(503, "ai_unavailable", "The AI service can't be reached right now. Try again in a moment.");
+  const r = await callLLM({ system, messages, maxTokens: 1200, model });
+  if (!r.ok) {
+    if (r.kind === "unconfigured") return fail(503, "ai_unavailable", "The AI study helper isn't set up yet. Ask your administrator.");
+    if (r.kind === "unreachable") return fail(503, "ai_unavailable", "The AI service can't be reached right now. Try again in a moment.");
+    if (r.kind === "busy") return fail(503, "ai_busy", "The AI service is busy. Try again in a minute.");
+    return fail(502, "ai_error", "The AI service returned an error. Try again later.");
   }
-  if (res.status === 429 || res.status === 529) return fail(503, "ai_busy", "The AI service is busy. Try again in a minute.");
-  if (!res.ok) return fail(502, "ai_error", "The AI service returned an error. Try again later.");
-
-  const result = await res.json();
-  const reply = (result.content ?? []).filter((b: { type: string }) => b.type === "text").map((b: { text: string }) => b.text).join("\n").trim();
-  if (!reply) return fail(502, "ai_error", "The AI service returned an empty answer.");
-  return json(200, { reply });
+  return json(200, { reply: r.text, model: r.model });
 });

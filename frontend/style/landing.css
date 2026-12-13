@@ -41,7 +41,6 @@ ul {
     padding: 0 24px;
 }
 
-/* Top Utility Bar */
 .topbar {
     background: var(--navy-dark);
     color: #cbd5e1;
@@ -69,7 +68,6 @@ ul {
     opacity: 0.4;
 }
 
-/* Main Navbar */
 .navbar {
     background: var(--surface);
     border-bottom: 3px solid var(--gold);
@@ -136,7 +134,6 @@ ul {
     color: var(--gold-hover);
 }
 
-/* Buttons */
 .btn {
     display: inline-flex;
     align-items: center;
@@ -181,7 +178,6 @@ ul {
     border-color: #fff;
 }
 
-/* Hero Section */
 .hero {
     background: linear-gradient(135deg, var(--navy-dark) 0%, var(--navy) 55%, var(--navy-light) 100%);
     color: #fff;
@@ -228,7 +224,6 @@ ul {
     gap: 12px;
 }
 
-/* Notice Board Panel */
 .notice-panel {
     background: var(--surface);
     color: var(--text);
@@ -298,7 +293,6 @@ ul {
     line-height: 1.45;
 }
 
-/* Stats Strip */
 .stats-strip {
     background: var(--surface);
     border-bottom: 1px solid var(--border);
@@ -335,7 +329,6 @@ ul {
     margin-top: 4px;
 }
 
-/* Sections */
 .section {
     padding: 68px 0;
 }
@@ -374,7 +367,6 @@ ul {
     color: var(--muted);
 }
 
-/* Programs Grid */
 .program-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -419,7 +411,6 @@ ul {
     border-bottom: none;
 }
 
-/* Portals Grid */
 .portal-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -480,7 +471,6 @@ ul {
     color: var(--muted);
 }
 
-/* Features / Facilities */
 .feature-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -505,7 +495,6 @@ ul {
     color: var(--muted);
 }
 
-/* Footer */
 .footer {
     background: var(--navy-dark);
     color: #cbd5e1;
@@ -553,7 +542,6 @@ ul {
     gap: 12px;
 }
 
-/* Responsive */
 @media (max-width: 960px) {
     .hero-grid,
     .program-grid,

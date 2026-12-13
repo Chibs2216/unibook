@@ -46,3 +46,48 @@ async function releaseGrade(form) {
         await loadGradingQueue(); showPage("grading");
     });
 }
+
+let bulkReturnTargets = [];
+
+async function loadBulkReturnTargets() {
+    const select = document.getElementById("bulkReturnTarget");
+    if (!select) return;
+    const { data, error } = await sb.from("grades")
+        .select("submission_id,submission:submissions!inner(assignment_id,assignment:assignments!inner(id,title,course_id,course:courses!inner(id,code,teacher_id)))")
+        .is("released_at", null).eq("submission.assignment.course.teacher_id", currentAccount.id);
+    if (error) return showToast(friendlyError(error), "error");
+    const byAssignment = new Map();
+    const byCourse = new Map();
+    (data || []).forEach(row => {
+        const assignment = row.submission.assignment;
+        const course = assignment.course;
+        if (!byAssignment.has(assignment.id)) byAssignment.set(assignment.id, { id: assignment.id, label: `${course.code} — ${assignment.title}`, count: 0 });
+        byAssignment.get(assignment.id).count++;
+        if (!byCourse.has(course.id)) byCourse.set(course.id, { id: course.id, label: `${course.code} — all assignments`, ids: [] });
+        byCourse.get(course.id).ids.push(row.submission_id);
+    });
+    bulkReturnTargets = [
+        ...[...byCourse.values()].map(item => ({ value: "course:" + item.id, label: `${item.label} (${item.ids.length})`, ids: item.ids })),
+        ...[...byAssignment.values()].map(item => ({ value: "assignment:" + item.id, label: `${item.label} (${item.count})`, assignmentId: item.id }))
+    ];
+    select.innerHTML = bulkReturnTargets.map(item => `<option value="${item.value}">${escapeHtml(item.label)}</option>`).join("")
+        || `<option value="">No unreleased grades</option>`;
+    select.disabled = !bulkReturnTargets.length;
+}
+
+async function bulkReturnGrades(button) {
+    const target = bulkReturnTargets.find(item => item.value === document.getElementById("bulkReturnTarget").value);
+    if (!target) return showToast("There are no unreleased grades to return.", "error");
+    if (!await confirmDialog("Release grades", `Release all saved grades for "${target.label}" to students now?`, "Release")) return;
+    await withBusy(button, async () => {
+        const { data, error } = target.assignmentId
+            ? await sb.rpc("release_assignment_grades", { p_assignment: target.assignmentId })
+            : await sb.rpc("release_grades", { p_submission_ids: target.ids });
+        if (error) return showToast(friendlyError(error), "error");
+        showToast(`${data || 0} grade${data === 1 ? "" : "s"} released.`, "success");
+        await loadBulkReturnTargets();
+    });
+}
+
+registerActions({ bulkReturn: element => bulkReturnGrades(element) });
+registerPages({ grading: () => { loadGradingQueue(); loadBulkReturnTargets(); } });
