@@ -72,12 +72,13 @@ async function openCourseDetail(courseId, tab, materialId) {
     openCourse = course;
     setHeader(course.title, `${course.code} Â· ${course.teacher ? course.teacher.full_name : "Teacher to be assigned"} Â· ${course.term ? course.term.name : ""}`);
 
-    const [modulesRes, materialsRes, announcementsRes, assignments, resultRes] = await Promise.all([
+    const [modulesRes, materialsRes, announcementsRes, assignments, resultRes, attendanceRes] = await Promise.all([
         sb.from("course_modules").select("id, title, position").eq("course_id", courseId).order("position"),
         sb.from("materials").select("id, title, kind, module_id, storage_path, external_url, body_text, mime_type, size_bytes, created_at").eq("course_id", courseId).order("created_at"),
         sb.from("announcements").select("id, title, body, section, created_at, author:profiles!announcements_author_id_fkey(full_name)").eq("course_id", courseId).order("created_at", { ascending: false }),
         loadAssignments(true).catch(() => []),
-        sb.from("course_results").select("*").eq("course_id", courseId).eq("student_id", currentAccount.id).maybeSingle()
+        sb.from("course_results").select("*").eq("course_id", courseId).eq("student_id", currentAccount.id).maybeSingle(),
+        sb.from("attendance").select("session_date, status").eq("course_id", courseId).eq("student_id", currentAccount.id).order("session_date", { ascending: false })
     ]);
     const firstError = modulesRes.error || materialsRes.error || announcementsRes.error;
     if (firstError) {
@@ -101,6 +102,7 @@ async function openCourseDetail(courseId, tab, materialId) {
                 <button role="tab" data-action="switchTab" data-tab="materials">Materials (${materials.length})</button>
                 <button role="tab" data-action="switchTab" data-tab="announcements">Announcements (${(announcementsRes.data || []).length})</button>
                 <button role="tab" data-action="switchTab" data-tab="grades">Grades</button>
+                <button role="tab" data-action="switchTab" data-tab="attendance">Attendance</button>
             </div>
 
             <div data-tab-content="syllabus">
@@ -154,6 +156,10 @@ async function openCourseDetail(courseId, tab, materialId) {
                     <p class="field-hint">Grades show here once your teacher releases them.</p>`
                 : emptyStateHtml("No graded work", "Assignments and quizzes for this course will appear here.", "clipboard")}
             </div>
+
+            <div data-tab-content="attendance" class="hidden">
+                ${attendanceRes.error ? errorHtml(friendlyError(attendanceRes.error)) : courseAttendanceHtml(attendanceRes.data || [])}
+            </div>
         </div>`;
 
     window._courseMaterials = materials;
@@ -165,6 +171,21 @@ async function openCourseDetail(courseId, tab, materialId) {
         const block = root.querySelector(`.material-block[data-material-id="${materialId}"]`);
         if (block) block.scrollIntoView({ block: "center" });
     }
+}
+
+const ATTENDANCE_BADGES = { present: "graded", late: "warning", absent: "danger", excused: "not-started" };
+
+function courseAttendanceHtml(rows) {
+    if (!rows.length) return emptyStateHtml("No classes recorded", "Your attendance appears here once your teacher records it.", "calendar");
+    const attended = rows.filter(r => r.status === "present" || r.status === "late").length;
+    const pct = 100 * attended / rows.length;
+    return `
+        <div class="banner${pct < 75 ? " banner--warning" : ""}">${icon(pct < 75 ? "alert" : "calendar")}<span>You attended <strong>${attended} of ${rows.length}</strong> classes (${fmtNumber(pct, 1)}%).${pct < 75 ? " This is below the 75% requirement." : ""}</span></div>
+        <div class="table-wrap"><table>
+            <thead><tr><th>Date</th><th>Status</th></tr></thead>
+            <tbody>${rows.map(r => `<tr><td>${escapeHtml(fmtDate(r.session_date))}</td><td><span class="badge badge--${ATTENDANCE_BADGES[r.status]}">${escapeHtml(capitalize(r.status))}</span></td></tr>`).join("")}</tbody>
+        </table></div>
+        <p class="field-hint">Late counts as attended.</p>`;
 }
 
 function materialBlockHtml(m) {
