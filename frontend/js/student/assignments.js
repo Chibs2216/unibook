@@ -38,7 +38,7 @@ function renderAssignmentList() {
             <button class="list-row" data-action="viewAssignment" data-assignment-id="${a.id}">
                 <div class="list-row-main">
                     <div class="title">${escapeHtml(a.title)}</div>
-                    <div class="meta">${escapeHtml(a.course ? a.course.code : "")} Â· ${escapeHtml(KIND_LABELS[a.kind])} Â· ${escapeHtml(state.key === "todo" ? dueText(a.due_at) : (a.due_at ? "Due " + fmtDate(a.due_at) : "No due date"))}</div>
+                    <div class="meta">${escapeHtml(a.course ? a.course.code : "")} · ${escapeHtml(KIND_LABELS[a.kind])} · ${escapeHtml(state.key === "todo" ? dueText(a.due_at) : (a.due_at ? "Due " + fmtDate(a.due_at) : "No due date"))}</div>
                 </div>
                 ${a.grade && a.grade.released_at ? `<span class="num small">${fmtNumber(a.grade.score, 1)}/${fmtNumber(a.max_points, 1)}</span>` : ""}
                 <span class="badge badge--${state.badge}">${escapeHtml(state.label)}</span>
@@ -62,7 +62,7 @@ async function openAssignmentDetail(id) {
         root.innerHTML = emptyStateHtml("Assignment not found", "It may have been removed by your teacher.", "clipboard");
         return;
     }
-    setHeader(a.title, `${a.course ? a.course.code + " Â· " + a.course.title : ""}`);
+    setHeader(a.title, `${a.course ? a.course.code + " · " + a.course.title : ""}`);
 
     const state = assignmentState(a);
     const pastDue = a.due_at && new Date(a.due_at) < new Date();
@@ -99,7 +99,7 @@ async function openAssignmentDetail(id) {
         ${a.submission ? `
             <div class="panel">
                 <h3>Your submission</h3>
-                <p class="small muted" style="margin-bottom: var(--space-3);">Submitted ${escapeHtml(fmtDateTime(a.submission.submitted_at))}${a.due_at && new Date(a.submission.submitted_at) > new Date(a.due_at) ? ' Â· <span class="badge badge--warning">Late</span>' : ""}</p>
+                <p class="small muted" style="margin-bottom: var(--space-3);">Submitted ${escapeHtml(fmtDateTime(a.submission.submitted_at))}${a.due_at && new Date(a.submission.submitted_at) > new Date(a.due_at) ? ' · <span class="badge badge--warning">Late</span>' : ""}</p>
                 ${a.submission.body ? `<div class="feedback-box material-text">${escapeHtml(a.submission.body)}</div>` : ""}
                 ${files.length ? `<div class="pill-list" style="margin-top: var(--space-3);">${files.map(path => `<button class="btn btn-ghost btn-sm" data-action="downloadSubmissionFile" data-path="${escapeHtml(path)}">${icon("download", "icon-sm")} ${escapeHtml(path.split("/").pop().replace(/^\d+-/, ""))}</button>`).join("")}</div>` : ""}
                 ${a.submission.status !== "submitted" && !(a.grade && a.grade.released_at) ? '<p class="field-hint" style="margin-top: var(--space-3);">Your teacher has graded this. You will see the grade once it is released.</p>' : ""}

@@ -41,7 +41,7 @@ function renderNotifications() {
                         ${icon(group.icon)}
                         <div class="notification-item-body">
                             <div class="title">${escapeHtml(n.title)}</div>
-                            <div class="meta">${n.body ? escapeHtml(n.body) + " Â· " : ""}${escapeHtml(timeAgo(n.created_at))}</div>
+                            <div class="meta">${n.body ? escapeHtml(n.body) + " · " : ""}${escapeHtml(timeAgo(n.created_at))}</div>
                         </div>
                         ${n.read_at ? "" : '<span class="unread-dot" aria-label="Unread"></span>'}
                     </button>`).join("")}
