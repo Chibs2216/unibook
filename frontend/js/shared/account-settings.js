@@ -156,7 +156,7 @@ async function loadSettingsPage() {
                     <label for="settingsLocale">Language</label>
                     <select class="field" id="settingsLocale">
                         <option value="en" ${profile.locale === "en" ? "selected" : ""}>English</option>
-                        <option value="bn" ${profile.locale === "bn" ? "selected" : ""}>à¦¬à¦¾à¦‚à¦²à¦¾ (Bangla)</option>
+                        <option value="bn" ${profile.locale === "bn" ? "selected" : ""}>বাংলা (Bangla)</option>
                     </select>
                 </div>
             </div>
