@@ -66,7 +66,7 @@ For empty portal lists or failed writes, start with the browser Network panel, a
 
 ## Verification and references
 
-For this handover, all six HTML entry points and their local HTML references returned HTTP 200. `node --check` passed on all 26 JavaScript files at review time (since then the unused `login.js` mock was removed), and `deno check` passed on all three Edge Functions. This snapshot has no automated test suite. Signed-in flows and hosted deployment state still require verification in an authorized environment.
+For this handover, all six HTML entry points and their local HTML references returned HTTP 200. `node --check` passed on all 26 JavaScript files at review time (since then the unused `login.js` mock was removed), and `deno check` passed on all three Edge Functions. Database tests run with `npm install` and `npm test`: they load the real migrations and `seed.sql` into an in-memory Postgres (PGlite) and check permissions, attendance, enrollment and grading. The Storage, Realtime and email-schedule migrations are not covered. Signed-in flows and hosted deployment state still require verification in an authorized environment.
 
 - [Backend API and operations notes](docs/BACKEND.md)
 - [Frontend product requirements](UniBook_Frontend_PRD.md)
