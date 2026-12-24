@@ -18,7 +18,7 @@ supabase/
 | Step | Where | Status |
 |---|---|---|
 | Migrations 1-5 and 7 | applied to the project | done |
-| Migration 6 (`policy_tuning`, performance only) | applied (recorded as version `20261213140731`; the repo file is `20261108000006`) | done |
+| Migration 6 (`policy_tuning`, performance only) | applied (version `20261213140731`) | done |
 | Edge functions `admin-users`, `mfa-recovery`, `dispatch-emails`, `summarize-material` | deployed (ACTIVE, JWT verification on) | done |
 | Edge function `study-chat` | deployed (v1) | done; needs `AI_API_KEY` |
 | `AI_API_KEY` secret for the AI summarizer, study chat and grade advice (optional `AI_BASE_URL`, default Google Gemini OpenAI-compatible endpoint; optional `AI_MODEL`, default `gemini-2.5-flash`; works with Groq/OpenRouter too; legacy `ANTHROPIC_API_KEY` still works if `AI_API_KEY` is unset) | Dashboard > Edge Functions > Secrets | **to do** |
