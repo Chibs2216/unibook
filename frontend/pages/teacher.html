@@ -210,7 +210,7 @@
                     </div>
                     <div class="card-body">
                         <h3>Classes</h3>
-                        <strong>2</strong>
+                        <strong>-</strong>
                         <p>Active classes</p>
                     </div>
                     <svg class="card-watermark" aria-hidden="true"><use href="#icon-courses"></use></svg>
@@ -222,7 +222,7 @@
                     </div>
                     <div class="card-body">
                         <h3>Students</h3>
-                        <strong>60</strong>
+                        <strong>-</strong>
                         <p>Across all classes</p>
                     </div>
                     <svg class="card-watermark" aria-hidden="true"><use href="#icon-users"></use></svg>
@@ -234,7 +234,7 @@
                     </div>
                     <div class="card-body">
                         <h3>Pending Grading</h3>
-                        <strong>12</strong>
+                        <strong>-</strong>
                         <p>Awaiting review</p>
                     </div>
                     <svg class="card-watermark" aria-hidden="true"><use href="#icon-clipboard"></use></svg>
@@ -246,8 +246,8 @@
                     </div>
                     <div class="card-body">
                         <h3>Announcements</h3>
-                        <strong>5</strong>
-                        <p>Sent this term</p>
+                        <strong>-</strong>
+                        <p>Sent in the last 30 days</p>
                     </div>
                     <svg class="card-watermark" aria-hidden="true"><use href="#icon-megaphone"></use></svg>
                 </div>
@@ -281,27 +281,7 @@
                             <h3 class="panel-title">Your Classes</h3>
                         </div>
 
-                        <div class="deadline-item">
-                            <span class="deadline-icon deadline-icon--purple">
-                                <svg class="icon" aria-hidden="true"><use href="#icon-courses"></use></svg>
-                            </span>
-                            <div class="deadline-body">
-                                <div class="title">Web Engineering</div>
-                                <div class="meta">32 students</div>
-                            </div>
-                            <span class="tag tag--purple">Avg A-</span>
-                        </div>
-
-                        <div class="deadline-item">
-                            <span class="deadline-icon deadline-icon--green">
-                                <svg class="icon" aria-hidden="true"><use href="#icon-courses"></use></svg>
-                            </span>
-                            <div class="deadline-body">
-                                <div class="title">Database Management</div>
-                                <div class="meta">28 students</div>
-                            </div>
-                            <span class="tag tag--green">Avg B+</span>
-                        </div>
+                        <div class="teacher-dashboard-classes"></div>
 
                     </div>
 
@@ -546,9 +526,6 @@
                 <div class="field-group">
                     <label for="announcementAudience">Audience</label>
                     <select class="field" id="announcementAudience">
-                        <option>Web Engineering</option>
-                        <option>Database Management</option>
-                        <option>All Classes</option>
                     </select>
                 </div>
 
@@ -587,55 +564,7 @@
 
         </section>
 
-        <section class="page hidden" data-page="settings">
-
-            <div class="panel">
-
-                <h3>Profile</h3>
-
-                <div class="field-group">
-                    <label for="teacherSettingsName">Full name</label>
-                    <input class="field" id="teacherSettingsName" placeholder="Your name">
-                </div>
-
-                <div class="field-group">
-                    <label for="teacherSettingsEmail">Email</label>
-                    <input class="field" type="email" id="teacherSettingsEmail" placeholder="you@university.edu">
-                </div>
-
-                <button class="btn btn-primary" data-action="saveSettings">Save changes</button>
-
-            </div>
-
-            <div class="panel">
-
-                <h3>Notification Preferences</h3>
-
-                <div class="settings-row">
-                    <div>
-                        <div class="settings-row-title">Submissions</div>
-                        <div class="settings-row-desc">Email me when a student submits an assignment</div>
-                    </div>
-                    <label class="toggle">
-                        <input type="checkbox" checked>
-                        <span class="toggle-track"><span class="toggle-thumb"></span></span>
-                    </label>
-                </div>
-
-                <div class="settings-row">
-                    <div>
-                        <div class="settings-row-title">System</div>
-                        <div class="settings-row-desc">Email me about system-wide updates</div>
-                    </div>
-                    <label class="toggle">
-                        <input type="checkbox">
-                        <span class="toggle-track"><span class="toggle-thumb"></span></span>
-                    </label>
-                </div>
-
-            </div>
-
-        </section>
+        <section class="page hidden" data-page="settings"><div id="settingsRoot"></div></section>
 
     </main>
 
