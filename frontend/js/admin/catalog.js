@@ -32,6 +32,7 @@ function renderCatalog() {
                 <div class="title">${escapeHtml(course.code)} · ${escapeHtml(course.title)}${course.is_published ? "" : ' <span class="badge badge--not-started">Draft</span>'}</div>
                 <div class="meta">${escapeHtml(course.department?.code || "No department")} • ${escapeHtml(course.term?.name || "No term")} • ${escapeHtml(course.teacher ? (course.teacher.full_name || course.teacher.email) : "No teacher")} • ${escapeHtml(fmtNumber(course.credits, 1))} credits</div>
             </button>
+            <button class="btn btn-ghost btn-sm" data-action="openCourseRoster" data-course-id="${escapeHtml(course.id)}">${icon("users", "icon-sm")} Students</button>
             <button class="btn btn-ghost btn-sm" data-action="deleteCatalogCourse" data-course-id="${escapeHtml(course.id)}">${icon("trash", "icon-sm")} Delete</button>
         </div>`).join("") || emptyStateHtml("No courses yet", "Add the first course to the catalog.", "courses");
 }

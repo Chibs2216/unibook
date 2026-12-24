@@ -444,6 +444,33 @@
 
             </form>
 
+            <div class="panel course-roster hidden">
+
+                <div class="panel-header">
+                    <h3 class="course-roster-title">Students</h3>
+                    <span class="course-roster-count small muted" aria-live="polite"></span>
+                </div>
+
+                <form id="enrollForm" data-submit="enrollStudents">
+                    <div class="field-group">
+                        <label for="enrollList">Add students by email or student ID</label>
+                        <textarea class="field short" id="enrollList" placeholder="One per line, or separated by commas"></textarea>
+                    </div>
+                    <div class="field-group">
+                        <label for="enrollSection">Section</label>
+                        <input class="field" id="enrollSection" value="A" maxlength="10">
+                    </div>
+                    <div class="enroll-result"></div>
+                    <div class="form-actions">
+                        <button class="btn btn-primary" type="submit">Enroll Students</button>
+                        <button class="btn btn-ghost" type="button" data-action="closeCourseRoster">Close</button>
+                    </div>
+                </form>
+
+                <div class="course-roster-list"></div>
+
+            </div>
+
             <div class="panel">
 
                 <div class="panel-header">
@@ -562,6 +589,7 @@
 <script src="../js/shared/charts.js"></script>
 <script src="../js/admin/users.js"></script>
 <script src="../js/admin/catalog.js"></script>
+<script src="../js/admin/enrollments.js"></script>
 <script src="../js/admin/logs.js"></script>
 <script src="../js/admin/system-settings.js"></script>
 <script src="../js/admin/moderation.js"></script>
