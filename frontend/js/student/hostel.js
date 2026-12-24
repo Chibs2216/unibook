@@ -11,7 +11,7 @@ function hostelCardHtml(m) {
         <div class="hostel-card">
             <div class="hostel-card-main">
                 <div class="title">${escapeHtml(m.display_name)}</div>
-                <div class="meta">${escapeHtml(m.preferred_block)} Â· à§³${Number(m.budget_min).toLocaleString()}-${Number(m.budget_max).toLocaleString()} Â· ${escapeHtml(LIFESTYLE_LABELS[m.lifestyle])} Â· ${escapeHtml(SLEEP_LABELS[m.sleep_schedule])} Â· Tidiness ${m.cleanliness}/5${m.smoker ? " Â· Smoker" : ""}</div>
+                <div class="meta">${escapeHtml(m.preferred_block)} · ৳${Number(m.budget_min).toLocaleString()}-${Number(m.budget_max).toLocaleString()} · ${escapeHtml(LIFESTYLE_LABELS[m.lifestyle])} · ${escapeHtml(SLEEP_LABELS[m.sleep_schedule])} · Tidiness ${m.cleanliness}/5${m.smoker ? " · Smoker" : ""}</div>
                 ${m.bio ? `<div class="meta" style="margin-top: 4px;">${escapeHtml(m.bio)}</div>` : ""}
             </div>
             <span class="tag ${compatibilityTag(m.compatibility)}" title="Compatibility with your listing">${m.compatibility === null ? "Create a listing to see match" : m.compatibility + "% match"}</span>
@@ -95,9 +95,9 @@ function renderListingForm() {
                     <div class="field-group"><label for="hpBlock">Preferred hall / block</label>
                         <input class="field" id="hpBlock" required list="blockList" value="${escapeHtml(p.preferred_block || "")}" placeholder="e.g. West Hall">
                         <datalist id="blockList">${Array.from(document.querySelectorAll("#hostelBlockFilter option")).filter(o => o.value).map(o => `<option value="${escapeHtml(o.value)}">`).join("")}</datalist></div>
-                    <div class="field-group"><label for="hpBudgetMin">Budget from (à§³ / month)</label>
+                    <div class="field-group"><label for="hpBudgetMin">Budget from (৳ / month)</label>
                         <input class="field" id="hpBudgetMin" type="number" min="0" step="100" required value="${p.budget_min ?? 3000}"></div>
-                    <div class="field-group"><label for="hpBudgetMax">Budget up to (à§³ / month)</label>
+                    <div class="field-group"><label for="hpBudgetMax">Budget up to (৳ / month)</label>
                         <input class="field" id="hpBudgetMax" type="number" min="0" step="100" required value="${p.budget_max ?? 4000}"></div>
                     <div class="field-group"><label for="hpLifestyle">Lifestyle</label>
                         <select class="field" id="hpLifestyle">${Object.entries(LIFESTYLE_LABELS).map(([k, v]) => `<option value="${k}" ${(p.lifestyle || "balanced") === k ? "selected" : ""}>${v}</option>`).join("")}</select></div>
@@ -206,7 +206,7 @@ async function loadConnections() {
             <div class="list-row-wrapper">
                 <div class="list-row-main">
                     <div class="title">${escapeHtml(other ? other.display_name : "Student")}</div>
-                    <div class="meta">${other ? escapeHtml(other.preferred_block) + " Â· " : ""}${escapeHtml(timeAgo(c.created_at))}${c.message ? " Â· â€œ" + escapeHtml(c.message) + "â€" : ""}</div>
+                    <div class="meta">${other ? escapeHtml(other.preferred_block) + " · " : ""}${escapeHtml(timeAgo(c.created_at))}${c.message ? " · “" + escapeHtml(c.message) + "”" : ""}</div>
                 </div>
                 ${actions}
             </div>`;

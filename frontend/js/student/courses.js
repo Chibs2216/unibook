@@ -70,7 +70,7 @@ async function openCourseDetail(courseId, tab, materialId) {
     }
     const course = enrollment.course;
     openCourse = course;
-    setHeader(course.title, `${course.code} Â· ${course.teacher ? course.teacher.full_name : "Teacher to be assigned"} Â· ${course.term ? course.term.name : ""}`);
+    setHeader(course.title, `${course.code} · ${course.teacher ? course.teacher.full_name : "Teacher to be assigned"} · ${course.term ? course.term.name : ""}`);
 
     const [modulesRes, materialsRes, announcementsRes, assignments, resultRes] = await Promise.all([
         sb.from("course_modules").select("id, title, position").eq("course_id", courseId).order("position"),
@@ -109,7 +109,7 @@ async function openCourseDetail(courseId, tab, materialId) {
                 <dl class="kv" style="margin-top: var(--space-4);">
                     <dt>Credits</dt><dd>${fmtNumber(course.credits, 1)}</dd>
                     <dt>Section</dt><dd>${escapeHtml(enrollment.section)}</dd>
-                    ${course.teacher ? `<dt>Teacher</dt><dd>${escapeHtml(course.teacher.full_name)} Â· <a href="mailto:${escapeHtml(course.teacher.email)}">${escapeHtml(course.teacher.email)}</a></dd>` : ""}
+                    ${course.teacher ? `<dt>Teacher</dt><dd>${escapeHtml(course.teacher.full_name)} · <a href="mailto:${escapeHtml(course.teacher.email)}">${escapeHtml(course.teacher.email)}</a></dd>` : ""}
                 </dl>
             </div>
 
@@ -126,7 +126,7 @@ async function openCourseDetail(courseId, tab, materialId) {
                         ${icon("megaphone")}
                         <div>
                             <strong>${escapeHtml(a.title)}</strong>
-                            <div class="meta small muted">${escapeHtml(a.author ? a.author.full_name : "")} Â· ${escapeHtml(fmtDateTime(a.created_at))}${a.section ? " Â· Section " + escapeHtml(a.section) : ""}</div>
+                            <div class="meta small muted">${escapeHtml(a.author ? a.author.full_name : "")} · ${escapeHtml(fmtDateTime(a.created_at))}${a.section ? " · Section " + escapeHtml(a.section) : ""}</div>
                             <p style="margin-top: var(--space-2);">${escapeHtml(a.body)}</p>
                         </div>
                     </div>`).join("")
@@ -176,7 +176,7 @@ function materialBlockHtml(m) {
                     ${icon(m.kind === "link" ? "arrow-right" : "materials")}
                     <span>
                         ${escapeHtml(m.title)}
-                        <span class="muted small">${escapeHtml(m.kind.toUpperCase())}${m.size_bytes ? " Â· " + fmtBytes(m.size_bytes) : ""}</span>
+                        <span class="muted small">${escapeHtml(m.kind.toUpperCase())}${m.size_bytes ? " · " + fmtBytes(m.size_bytes) : ""}</span>
                     </span>
                 </span>
                 <span class="form-actions" style="margin-top:0;">
