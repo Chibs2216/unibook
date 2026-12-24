@@ -1,6 +1,7 @@
 .builder-row { display: flex; gap: var(--space-2); margin-top: var(--space-2); flex-wrap: wrap; }
 .builder-row .field { flex: 1 1 180px; min-width: 0; }
 .course-content-builder h4, .analytics-detail h4 { margin: var(--space-4) 0 var(--space-2); }
+.announcement-text { margin-top: var(--space-2); font-size: 14px; white-space: pre-wrap; overflow-wrap: anywhere; }
 .builder-assignment-form { display: grid; gap: var(--space-2); margin-top: var(--space-2); }
 .builder-assignment-form .btn { justify-self: start; }
 #materialDropzone { cursor: pointer; }

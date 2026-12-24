@@ -3,12 +3,14 @@ registerActions({
     reloadGrading: loadGradingQueue,
     switchToGradingPage: () => showPage("grading"),
     backToGrading: () => showPage("grading"),
-    sendAnnouncement: sendTeacherAnnouncement
+    sendAnnouncement: sendTeacherAnnouncement,
+    reloadAnnouncements: loadSentAnnouncements,
+    deleteAnnouncement
 });
 
 registerPages({
     dashboard: loadTeacherDashboard,
-    announcements: loadTeacherAnnouncementForm,
+    announcements: () => { loadTeacherAnnouncementForm(); loadSentAnnouncements(); },
     settings: loadSettingsPage
 });
 
