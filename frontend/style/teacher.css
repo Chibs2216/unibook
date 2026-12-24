@@ -5,3 +5,23 @@
 .builder-assignment-form .btn { justify-self: start; }
 #materialDropzone { cursor: pointer; }
 #materialDropzone[aria-busy="true"] { opacity: 0.6; pointer-events: none; }
+.attendance-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0 var(--space-4); }
+.attendance-options { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+.attendance-option { position: relative; cursor: pointer; }
+.attendance-option input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.attendance-option span { display: block; padding: 6px 12px; border: 1px solid var(--color-border-strong); border-radius: var(--radius-full); font-size: 13px; }
+.attendance-option input:focus-visible + span { box-shadow: 0 0 0 3px var(--color-accent-soft); border-color: var(--color-accent); }
+.attendance-option input:checked + span { font-weight: 600; border-color: currentColor; }
+.attendance-option--present input:checked + span { background: var(--color-green-soft); color: #0f6b31; }
+.attendance-option--late input:checked + span { background: var(--color-orange-soft); color: #7a5200; }
+.attendance-option--absent input:checked + span { background: var(--color-danger-soft); color: var(--color-danger); }
+.attendance-option--excused input:checked + span { background: var(--color-accent-soft); color: var(--color-accent-text); }
+.attendance-panel .form-actions { align-items: center; margin-top: var(--space-4); }
+@media (max-width: 640px) {
+    .attendance-roster table { min-width: 0; }
+    .attendance-roster thead { display: none; }
+    .attendance-roster tr { display: grid; grid-template-columns: 1fr auto; padding: var(--space-3) 0; border-bottom: 1px solid var(--color-border); }
+    .attendance-roster td { padding: var(--space-1) 0; border: 0; }
+    .attendance-roster td:last-child { grid-column: 1 / -1; }
+    .attendance-option span { padding: 6px 10px; }
+}

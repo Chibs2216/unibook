@@ -146,6 +146,11 @@
                 <span>Grading</span>
             </button>
 
+            <button class="nav-item" data-page="attendance" data-title="Attendance">
+                <svg class="icon" aria-hidden="true"><use href="#icon-calendar"></use></svg>
+                <span>Attendance</span>
+            </button>
+
             <button class="nav-item" data-page="analytics" data-title="Class Analytics">
                 <svg class="icon" aria-hidden="true"><use href="#icon-progress"></use></svg>
                 <span>Class Analytics</span>
@@ -441,6 +446,48 @@
 
         </section>
 
+        <section class="page hidden" data-page="attendance">
+
+            <div class="panel attendance-panel">
+
+                <div class="panel-header">
+                    <h3>Take Attendance</h3>
+                    <button class="btn btn-ghost btn-sm" data-action="markAllPresent" data-needs-roster disabled>Mark the rest present</button>
+                </div>
+
+                <div class="attendance-controls">
+                    <div class="field-group">
+                        <label for="attendanceCourse">Course</label>
+                        <select class="field" id="attendanceCourse"></select>
+                    </div>
+                    <div class="field-group">
+                        <label for="attendanceDate">Class date</label>
+                        <input class="field" id="attendanceDate" type="date">
+                    </div>
+                </div>
+
+                <div class="attendance-roster"></div>
+
+                <div class="form-actions">
+                    <button class="btn btn-primary" data-action="saveAttendance" data-needs-roster disabled>Save Attendance</button>
+                    <span class="attendance-summary small muted" aria-live="polite"></span>
+                </div>
+
+            </div>
+
+            <div class="panel">
+
+                <div class="panel-header">
+                    <h3>Previous Classes</h3>
+                    <button class="btn btn-ghost btn-sm" data-action="exportAttendance" disabled>Export CSV</button>
+                </div>
+
+                <div class="attendance-history"></div>
+
+            </div>
+
+        </section>
+
         <section class="page hidden" data-page="analytics">
 
             <div class="panel">
@@ -605,6 +652,7 @@
 <script src="../js/teacher/grading.js"></script>
 <script src="../js/teacher/announcements.js"></script>
 <script src="../js/teacher/courses.js"></script>
+<script src="../js/teacher/attendance.js"></script>
 <script src="../js/teacher/analytics.js"></script>
 <script src="../js/teacher/teacher.js"></script>
 
