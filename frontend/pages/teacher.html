@@ -422,6 +422,11 @@
 
                 <div class="panel-header">
                     <h3>Grading Queue</h3>
+                    <select class="field grading-filter" id="gradingFilter" aria-label="Show submissions">
+                        <option value="submitted">Needs grading</option>
+                        <option value="graded">Saved, not released</option>
+                        <option value="returned">Released</option>
+                    </select>
                 </div>
 
                 <div class="grading-queue"></div>
